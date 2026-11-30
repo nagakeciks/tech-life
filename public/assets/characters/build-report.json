@@ -1,0 +1,303 @@
+{
+  "generatedAt": "2026-11-17T03:38:38.055Z",
+  "results": [
+    {
+      "id": "male_01",
+      "source": "1122x1402",
+      "scale": 0.4063,
+      "synthesizedRows": []
+    },
+    {
+      "id": "male_02",
+      "source": "1122x1402",
+      "scale": 0.416,
+      "synthesizedRows": [
+        {
+          "row": 0,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 1,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 2,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 3,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 4,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 5,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 6,
+          "insertedColumn": 7,
+          "duplicatedSourceColumn": 6,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 7,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 8,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 9,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        }
+      ]
+    },
+    {
+      "id": "male_03",
+      "source": "1122x1402",
+      "scale": 0.4031,
+      "synthesizedRows": []
+    },
+    {
+      "id": "male_04",
+      "source": "1122x1402",
+      "scale": 0.4262,
+      "synthesizedRows": []
+    },
+    {
+      "id": "male_05",
+      "source": "1122x1402",
+      "scale": 0.4031,
+      "synthesizedRows": [
+        {
+          "row": 0,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 1,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 2,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 3,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 4,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 5,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 6,
+          "insertedColumn": 7,
+          "duplicatedSourceColumn": 6,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 7,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 8,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        }
+      ]
+    },
+    {
+      "id": "female_01",
+      "source": "1122x1402",
+      "scale": 0.4194,
+      "synthesizedRows": []
+    },
+    {
+      "id": "female_02",
+      "source": "1122x1402",
+      "scale": 0.4,
+      "synthesizedRows": []
+    },
+    {
+      "id": "female_03",
+      "source": "1122x1402",
+      "scale": 0.416,
+      "synthesizedRows": [
+        {
+          "row": 0,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 1,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 2,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 3,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 4,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 5,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 6,
+          "insertedColumn": 7,
+          "duplicatedSourceColumn": 6,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 7,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 8,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 9,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        }
+      ]
+    },
+    {
+      "id": "female_04",
+      "source": "1122x1402",
+      "scale": 0.4127,
+      "synthesizedRows": [
+        {
+          "row": 0,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 1,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 2,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 3,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 4,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 5,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 6,
+          "insertedColumn": 7,
+          "duplicatedSourceColumn": 6,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 7,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 8,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        },
+        {
+          "row": 9,
+          "insertedColumn": 4,
+          "duplicatedSourceColumn": 3,
+          "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+        }
+      ]
+    },
+    {
+      "id": "female_05",
+      "source": "1122x1402",
+      "scale": 0.4194,
+      "synthesizedRows": []
+    }
+  ]
+}

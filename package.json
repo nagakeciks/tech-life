@@ -1,0 +1,37 @@
+{
+  "name": "tech-life",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:all": "concurrently -k -n API,WEB -c magenta,cyan \"npm:backend:dev\" \"npm:dev\"",
+    "build": "npm run validate:content && npm run test && npm run backend:typecheck && tsc --noEmit && vite build && npm run verify:client-boundary",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "backend:db:migrate": "wrangler d1 migrations apply tech-life-scenarios --local --config worker/wrangler.jsonc",
+    "backend:dev": "wrangler dev --config worker/wrangler.jsonc --port 8787 --local --var ENABLE_DEV_ASSIGNMENTS:true --var ENABLE_DEV_INTERVIEWS:true --var ENABLE_WFH_QA_FIXTURES:true",
+    "backend:typecheck": "tsc -p worker/tsconfig.json --noEmit",
+    "backend:test": "vitest run worker/tests",
+    "test:scenarios": "vitest run worker/tests/scenario-registry.test.ts",
+    "test:security": "vitest run worker/tests/api.test.ts worker/tests/interview-api.test.ts",
+    "test:interviews": "vitest run worker/tests/interview-engine.test.ts worker/tests/interview-api.test.ts",
+    "test:careers": "vitest run worker/tests/career-api.test.ts",
+    "test:progression": "vitest run worker/tests/career-progression.test.ts",
+    "test:assignments": "vitest run worker/tests/career-assignment-rotation.test.ts",
+    "test:finance": "vitest run worker/tests/finance.test.ts",
+    "validate:content": "node scripts/validate-content.mjs",
+    "verify:client-boundary": "node scripts/verify-client-boundary.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261118.1",
+    "concurrently": "^9.2.1",
+    "typescript": "^5.8.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.164.0"
+  }
+}

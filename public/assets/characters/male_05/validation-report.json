@@ -1,0 +1,2649 @@
+{
+  "characterId": "male_05",
+  "status": "pass_with_warnings",
+  "failures": [],
+  "warnings": [
+    "Exact duplicate frame groups: [3, 4], [11, 12], [19, 20], [27, 28], [35, 36], [43, 44], [67, 68].",
+    "Near-duplicate adjacent pairs: 3-4, 11-12, 19-20, 27-28, 35-36, 43-44, 67-68.",
+    "Coffee mug detector found insufficient extra white pixels in frames: 79.",
+    "Source rows with a documented held-frame insertion: 0, 1, 2, 3, 4, 5, 6, 7, 8."
+  ],
+  "needsVisualReview": true,
+  "visualReviewChecklist": [
+    "Confirm four walking directions read correctly and loops are seamless.",
+    "Confirm face, outfit, hair or hijab, and lanyard remain the same character.",
+    "Confirm sit-down ends on an invisible-chair-compatible pose; floor-seated poses are not workstation-ready.",
+    "Confirm typing hands move naturally without furniture baked into the frame.",
+    "Confirm talking gestures loop without torso drift.",
+    "Confirm the white mug is consistent and follows the required raise/drink/lower sequence."
+  ],
+  "image": {
+    "format": "PNG",
+    "mode": "RGBA",
+    "width": 512,
+    "height": 640,
+    "columns": 8,
+    "rows": 10,
+    "totalFrames": 80,
+    "transparentPixelRatio": 0.7898
+  },
+  "anchorAnalysis": {
+    "standingBaselineMin": 60,
+    "standingBaselineMax": 60
+  },
+  "frameMetrics": [
+    {
+      "box": {
+        "x": 16,
+        "y": 9,
+        "width": 31,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 933,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        108,
+        78,
+        55
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 42.85
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 9,
+        "width": 30,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 904,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        79,
+        56
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 42.85
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 9,
+        "width": 31,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 946,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        111,
+        80,
+        56
+      ],
+      "whitePixels": 12,
+      "whiteCentroid": {
+        "x": 34.5,
+        "y": 43
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 9,
+        "width": 30,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 864,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        104,
+        74,
+        53
+      ],
+      "whitePixels": 3,
+      "whiteCentroid": {
+        "x": 36,
+        "y": 41.67
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 9,
+        "width": 30,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 864,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        104,
+        74,
+        53
+      ],
+      "whitePixels": 3,
+      "whiteCentroid": {
+        "x": 36,
+        "y": 41.67
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 9,
+        "width": 30,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 858,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        106,
+        76,
+        54
+      ],
+      "whitePixels": 6,
+      "whiteCentroid": {
+        "x": 35.17,
+        "y": 42.83
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 9,
+        "width": 31,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 912,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        80,
+        56
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 42.85
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 9,
+        "width": 30,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 896,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        111,
+        81,
+        58
+      ],
+      "whitePixels": 11,
+      "whiteCentroid": {
+        "x": 34.45,
+        "y": 43.09
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 916,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        111,
+        80,
+        55
+      ],
+      "whitePixels": 14,
+      "whiteCentroid": {
+        "x": 28.5,
+        "y": 43.71
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 875,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        79,
+        55
+      ],
+      "whitePixels": 10,
+      "whiteCentroid": {
+        "x": 27.9,
+        "y": 43.8
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 910,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        112,
+        81,
+        56
+      ],
+      "whitePixels": 9,
+      "whiteCentroid": {
+        "x": 28,
+        "y": 43.89
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 870,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        106,
+        77,
+        54
+      ],
+      "whitePixels": 4,
+      "whiteCentroid": {
+        "x": 26.75,
+        "y": 42.25
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 870,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        106,
+        77,
+        54
+      ],
+      "whitePixels": 4,
+      "whiteCentroid": {
+        "x": 26.75,
+        "y": 42.25
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 860,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        104,
+        74,
+        52
+      ],
+      "whitePixels": 1,
+      "whiteCentroid": {
+        "x": 32,
+        "y": 27
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 11,
+        "width": 31,
+        "height": 50,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 894,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        113,
+        82,
+        57
+      ],
+      "whitePixels": 11,
+      "whiteCentroid": {
+        "x": 28.55,
+        "y": 44.64
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 909,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        113,
+        82,
+        58
+      ],
+      "whitePixels": 9,
+      "whiteCentroid": {
+        "x": 28.44,
+        "y": 42.22
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 930,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        105,
+        73,
+        46
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 912,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        102,
+        71,
+        47
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 893,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        103,
+        71,
+        47
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 10,
+        "width": 30,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 857,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        102,
+        70,
+        48
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 10,
+        "width": 30,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 857,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        102,
+        70,
+        48
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 886,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        98,
+        68,
+        47
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 13,
+        "width": 30,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 900,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        99,
+        69,
+        47
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 9,
+        "width": 30,
+        "height": 52,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 913,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        105,
+        73,
+        49
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 11,
+        "width": 30,
+        "height": 50,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 842,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        102,
+        71,
+        48
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 11,
+        "width": 30,
+        "height": 50,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 847,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        102,
+        71,
+        48
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 11,
+        "width": 30,
+        "height": 50,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 835,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        105,
+        73,
+        48
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 11,
+        "width": 29,
+        "height": 50,
+        "maxX": 45,
+        "maxY": 60
+      },
+      "opaquePixels": 823,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        103,
+        71,
+        47
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 11,
+        "width": 29,
+        "height": 50,
+        "maxX": 45,
+        "maxY": 60
+      },
+      "opaquePixels": 823,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        103,
+        71,
+        47
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 12,
+        "width": 30,
+        "height": 49,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 823,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        105,
+        72,
+        48
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 13,
+        "width": 30,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 839,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        103,
+        72,
+        48
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 11,
+        "width": 31,
+        "height": 50,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 905,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        103,
+        72,
+        47
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 881,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        111,
+        79,
+        56
+      ],
+      "whitePixels": 12,
+      "whiteCentroid": {
+        "x": 34.5,
+        "y": 47
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 891,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        111,
+        80,
+        56
+      ],
+      "whitePixels": 12,
+      "whiteCentroid": {
+        "x": 34.5,
+        "y": 47
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 13,
+        "width": 30,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 892,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        79,
+        56
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 46.85
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 14,
+        "width": 30,
+        "height": 47,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 874,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        114,
+        82,
+        58
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 47.85
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 14,
+        "width": 30,
+        "height": 47,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 874,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        114,
+        82,
+        58
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 47.85
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 14,
+        "width": 30,
+        "height": 47,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 870,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        115,
+        83,
+        59
+      ],
+      "whitePixels": 16,
+      "whiteCentroid": {
+        "x": 34.5,
+        "y": 47.5
+      }
+    },
+    {
+      "box": {
+        "x": 17,
+        "y": 14,
+        "width": 30,
+        "height": 47,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 866,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        111,
+        80,
+        57
+      ],
+      "whitePixels": 15,
+      "whiteCentroid": {
+        "x": 34.47,
+        "y": 47.6
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 14,
+        "width": 31,
+        "height": 47,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 879,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        112,
+        81,
+        57
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 47.85
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 881,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        78,
+        55
+      ],
+      "whitePixels": 11,
+      "whiteCentroid": {
+        "x": 28.55,
+        "y": 47.64
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 873,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        79,
+        55
+      ],
+      "whitePixels": 8,
+      "whiteCentroid": {
+        "x": 29.13,
+        "y": 47.88
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 880,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        78,
+        56
+      ],
+      "whitePixels": 9,
+      "whiteCentroid": {
+        "x": 29,
+        "y": 47.67
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 874,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        78,
+        55
+      ],
+      "whitePixels": 9,
+      "whiteCentroid": {
+        "x": 29,
+        "y": 47.67
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 874,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        78,
+        55
+      ],
+      "whitePixels": 9,
+      "whiteCentroid": {
+        "x": 29,
+        "y": 47.67
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 857,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        78,
+        56
+      ],
+      "whitePixels": 11,
+      "whiteCentroid": {
+        "x": 28.55,
+        "y": 47.64
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 872,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        79,
+        56
+      ],
+      "whitePixels": 11,
+      "whiteCentroid": {
+        "x": 28.55,
+        "y": 47.64
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 886,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        77,
+        55
+      ],
+      "whitePixels": 12,
+      "whiteCentroid": {
+        "x": 28.5,
+        "y": 47.5
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 9,
+        "width": 27,
+        "height": 52,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 761,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        94,
+        69,
+        52
+      ],
+      "whitePixels": 8,
+      "whiteCentroid": {
+        "x": 33.13,
+        "y": 38.88
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 10,
+        "width": 27,
+        "height": 51,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 751,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        95,
+        69,
+        52
+      ],
+      "whitePixels": 10,
+      "whiteCentroid": {
+        "x": 33.5,
+        "y": 38.6
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 11,
+        "width": 27,
+        "height": 50,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 755,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        94,
+        68,
+        51
+      ],
+      "whitePixels": 8,
+      "whiteCentroid": {
+        "x": 32.88,
+        "y": 40.88
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 13,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 59
+      },
+      "opaquePixels": 738,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        94,
+        68,
+        52
+      ],
+      "whitePixels": 7,
+      "whiteCentroid": {
+        "x": 33.29,
+        "y": 41
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 13,
+        "width": 27,
+        "height": 48,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 759,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        91,
+        66,
+        51
+      ],
+      "whitePixels": 8,
+      "whiteCentroid": {
+        "x": 31.88,
+        "y": 42.88
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 739,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        94,
+        69,
+        53
+      ],
+      "whitePixels": 7,
+      "whiteCentroid": {
+        "x": 33.29,
+        "y": 42
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 728,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        90,
+        65,
+        51
+      ],
+      "whitePixels": 7,
+      "whiteCentroid": {
+        "x": 33,
+        "y": 43.71
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 722,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        90,
+        66,
+        51
+      ],
+      "whitePixels": 7,
+      "whiteCentroid": {
+        "x": 34,
+        "y": 41.86
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 734,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        90,
+        66,
+        51
+      ],
+      "whitePixels": 8,
+      "whiteCentroid": {
+        "x": 33.13,
+        "y": 43.88
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 721,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        89,
+        64,
+        50
+      ],
+      "whitePixels": 1,
+      "whiteCentroid": {
+        "x": 38,
+        "y": 30
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 720,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        89,
+        65,
+        50
+      ],
+      "whitePixels": 1,
+      "whiteCentroid": {
+        "x": 34,
+        "y": 43
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 727,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        89,
+        64,
+        49
+      ],
+      "whitePixels": 2,
+      "whiteCentroid": {
+        "x": 36,
+        "y": 36.5
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 741,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        89,
+        65,
+        51
+      ],
+      "whitePixels": 8,
+      "whiteCentroid": {
+        "x": 33.63,
+        "y": 42
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 724,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        88,
+        64,
+        50
+      ],
+      "whitePixels": 1,
+      "whiteCentroid": {
+        "x": 38,
+        "y": 30
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 721,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        90,
+        65,
+        50
+      ],
+      "whitePixels": 4,
+      "whiteCentroid": {
+        "x": 34.75,
+        "y": 40
+      }
+    },
+    {
+      "box": {
+        "x": 18,
+        "y": 14,
+        "width": 27,
+        "height": 47,
+        "maxX": 44,
+        "maxY": 60
+      },
+      "opaquePixels": 734,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        90,
+        65,
+        50
+      ],
+      "whitePixels": 2,
+      "whiteCentroid": {
+        "x": 36,
+        "y": 36.5
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 924,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        79,
+        56
+      ],
+      "whitePixels": 12,
+      "whiteCentroid": {
+        "x": 34.5,
+        "y": 43.75
+      }
+    },
+    {
+      "box": {
+        "x": 15,
+        "y": 13,
+        "width": 34,
+        "height": 48,
+        "maxX": 48,
+        "maxY": 60
+      },
+      "opaquePixels": 963,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        79,
+        56
+      ],
+      "whitePixels": 12,
+      "whiteCentroid": {
+        "x": 33.5,
+        "y": 43.75
+      }
+    },
+    {
+      "box": {
+        "x": 14,
+        "y": 13,
+        "width": 35,
+        "height": 48,
+        "maxX": 48,
+        "maxY": 60
+      },
+      "opaquePixels": 955,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        77,
+        54
+      ],
+      "whitePixels": 2,
+      "whiteCentroid": {
+        "x": 33,
+        "y": 43.5
+      }
+    },
+    {
+      "box": {
+        "x": 14,
+        "y": 13,
+        "width": 35,
+        "height": 48,
+        "maxX": 48,
+        "maxY": 60
+      },
+      "opaquePixels": 950,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        79,
+        57
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 31.62,
+        "y": 43.85
+      }
+    },
+    {
+      "box": {
+        "x": 14,
+        "y": 13,
+        "width": 35,
+        "height": 48,
+        "maxX": 48,
+        "maxY": 60
+      },
+      "opaquePixels": 950,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        79,
+        57
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 31.62,
+        "y": 43.85
+      }
+    },
+    {
+      "box": {
+        "x": 15,
+        "y": 13,
+        "width": 33,
+        "height": 48,
+        "maxX": 47,
+        "maxY": 60
+      },
+      "opaquePixels": 945,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        80,
+        57
+      ],
+      "whitePixels": 12,
+      "whiteCentroid": {
+        "x": 32.5,
+        "y": 44
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 944,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        109,
+        78,
+        55
+      ],
+      "whitePixels": 0,
+      "whiteCentroid": null
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 13,
+        "width": 31,
+        "height": 48,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 930,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        79,
+        56
+      ],
+      "whitePixels": 12,
+      "whiteCentroid": {
+        "x": 34.5,
+        "y": 44
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 949,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        108,
+        79,
+        58
+      ],
+      "whitePixels": 16,
+      "whiteCentroid": {
+        "x": 34.5,
+        "y": 43.5
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 921,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        102,
+        75,
+        58
+      ],
+      "whitePixels": 24,
+      "whiteCentroid": {
+        "x": 35.71,
+        "y": 37.79
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 905,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        104,
+        76,
+        59
+      ],
+      "whitePixels": 22,
+      "whiteCentroid": {
+        "x": 35.95,
+        "y": 36.27
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 902,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        105,
+        78,
+        60
+      ],
+      "whitePixels": 25,
+      "whiteCentroid": {
+        "x": 35.8,
+        "y": 35.84
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 31,
+        "height": 51,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 913,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        104,
+        77,
+        59
+      ],
+      "whitePixels": 23,
+      "whiteCentroid": {
+        "x": 35.17,
+        "y": 35.78
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 10,
+        "width": 30,
+        "height": 51,
+        "maxX": 45,
+        "maxY": 60
+      },
+      "opaquePixels": 929,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        104,
+        77,
+        60
+      ],
+      "whitePixels": 30,
+      "whiteCentroid": {
+        "x": 34.83,
+        "y": 41.33
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 11,
+        "width": 31,
+        "height": 50,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 919,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        108,
+        80,
+        59
+      ],
+      "whitePixels": 20,
+      "whiteCentroid": {
+        "x": 34.2,
+        "y": 45.35
+      }
+    },
+    {
+      "box": {
+        "x": 16,
+        "y": 11,
+        "width": 31,
+        "height": 50,
+        "maxX": 46,
+        "maxY": 60
+      },
+      "opaquePixels": 925,
+      "translucentPixels": 0,
+      "edgePixelCount": 0,
+      "averageColor": [
+        110,
+        80,
+        57
+      ],
+      "whitePixels": 13,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 44.85
+      }
+    }
+  ],
+  "connectedComponentSizes": [
+    [
+      933
+    ],
+    [
+      904
+    ],
+    [
+      946
+    ],
+    [
+      864
+    ],
+    [
+      864
+    ],
+    [
+      858
+    ],
+    [
+      912
+    ],
+    [
+      896
+    ],
+    [
+      916
+    ],
+    [
+      875
+    ],
+    [
+      910
+    ],
+    [
+      870
+    ],
+    [
+      870
+    ],
+    [
+      860
+    ],
+    [
+      894
+    ],
+    [
+      909
+    ],
+    [
+      930
+    ],
+    [
+      912
+    ],
+    [
+      893
+    ],
+    [
+      857
+    ],
+    [
+      857
+    ],
+    [
+      886
+    ],
+    [
+      900
+    ],
+    [
+      913
+    ],
+    [
+      842
+    ],
+    [
+      847
+    ],
+    [
+      835
+    ],
+    [
+      823
+    ],
+    [
+      823
+    ],
+    [
+      823
+    ],
+    [
+      839
+    ],
+    [
+      905
+    ],
+    [
+      881
+    ],
+    [
+      891
+    ],
+    [
+      892
+    ],
+    [
+      874
+    ],
+    [
+      874
+    ],
+    [
+      870
+    ],
+    [
+      866
+    ],
+    [
+      879
+    ],
+    [
+      881
+    ],
+    [
+      873
+    ],
+    [
+      880
+    ],
+    [
+      874
+    ],
+    [
+      874
+    ],
+    [
+      857
+    ],
+    [
+      872
+    ],
+    [
+      886
+    ],
+    [
+      761
+    ],
+    [
+      751
+    ],
+    [
+      755
+    ],
+    [
+      738
+    ],
+    [
+      759
+    ],
+    [
+      739
+    ],
+    [
+      728
+    ],
+    [
+      722
+    ],
+    [
+      734
+    ],
+    [
+      721
+    ],
+    [
+      720
+    ],
+    [
+      727
+    ],
+    [
+      741
+    ],
+    [
+      724
+    ],
+    [
+      721
+    ],
+    [
+      734
+    ],
+    [
+      924
+    ],
+    [
+      963
+    ],
+    [
+      955
+    ],
+    [
+      950
+    ],
+    [
+      950
+    ],
+    [
+      945
+    ],
+    [
+      944
+    ],
+    [
+      930
+    ],
+    [
+      949
+    ],
+    [
+      921
+    ],
+    [
+      905
+    ],
+    [
+      902
+    ],
+    [
+      913
+    ],
+    [
+      929
+    ],
+    [
+      919
+    ],
+    [
+      925
+    ]
+  ],
+  "adjacentFrameAnalysis": [
+    {
+      "from": 0,
+      "to": 1,
+      "changedRatio": 0.3476,
+      "meanDistance": 38.34
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "changedRatio": 0.3548,
+      "meanDistance": 36.69
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "changedRatio": 0.5443,
+      "meanDistance": 65.9
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "changedRatio": 0,
+      "meanDistance": 0
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "changedRatio": 0.296,
+      "meanDistance": 37.93
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "changedRatio": 0.5817,
+      "meanDistance": 75.13
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "changedRatio": 0.4568,
+      "meanDistance": 51.79
+    },
+    {
+      "from": 8,
+      "to": 9,
+      "changedRatio": 0.3885,
+      "meanDistance": 40.64
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "changedRatio": 0.3222,
+      "meanDistance": 34.18
+    },
+    {
+      "from": 10,
+      "to": 11,
+      "changedRatio": 0.3904,
+      "meanDistance": 46.57
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "changedRatio": 0,
+      "meanDistance": 0
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "changedRatio": 0.4147,
+      "meanDistance": 47.6
+    },
+    {
+      "from": 13,
+      "to": 14,
+      "changedRatio": 0.6525,
+      "meanDistance": 81.32
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "changedRatio": 0.5299,
+      "meanDistance": 56.14
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "changedRatio": 0.3378,
+      "meanDistance": 41.04
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "changedRatio": 0.3422,
+      "meanDistance": 40.88
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "changedRatio": 0.3059,
+      "meanDistance": 36.62
+    },
+    {
+      "from": 19,
+      "to": 20,
+      "changedRatio": 0,
+      "meanDistance": 0
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "changedRatio": 0.3626,
+      "meanDistance": 45.66
+    },
+    {
+      "from": 21,
+      "to": 22,
+      "changedRatio": 0.6949,
+      "meanDistance": 104.42
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "changedRatio": 0.7112,
+      "meanDistance": 104.02
+    },
+    {
+      "from": 24,
+      "to": 25,
+      "changedRatio": 0.314,
+      "meanDistance": 34.98
+    },
+    {
+      "from": 25,
+      "to": 26,
+      "changedRatio": 0.4053,
+      "meanDistance": 52
+    },
+    {
+      "from": 26,
+      "to": 27,
+      "changedRatio": 0.4119,
+      "meanDistance": 46.32
+    },
+    {
+      "from": 27,
+      "to": 28,
+      "changedRatio": 0,
+      "meanDistance": 0
+    },
+    {
+      "from": 28,
+      "to": 29,
+      "changedRatio": 0.292,
+      "meanDistance": 27.59
+    },
+    {
+      "from": 29,
+      "to": 30,
+      "changedRatio": 0.4939,
+      "meanDistance": 63.18
+    },
+    {
+      "from": 30,
+      "to": 31,
+      "changedRatio": 0.5661,
+      "meanDistance": 76.8
+    },
+    {
+      "from": 32,
+      "to": 33,
+      "changedRatio": 0.2486,
+      "meanDistance": 20.54
+    },
+    {
+      "from": 33,
+      "to": 34,
+      "changedRatio": 0.311,
+      "meanDistance": 26.47
+    },
+    {
+      "from": 34,
+      "to": 35,
+      "changedRatio": 0.5124,
+      "meanDistance": 56.64
+    },
+    {
+      "from": 35,
+      "to": 36,
+      "changedRatio": 0,
+      "meanDistance": 0
+    },
+    {
+      "from": 36,
+      "to": 37,
+      "changedRatio": 0.2273,
+      "meanDistance": 16.83
+    },
+    {
+      "from": 37,
+      "to": 38,
+      "changedRatio": 0.1859,
+      "meanDistance": 18.13
+    },
+    {
+      "from": 38,
+      "to": 39,
+      "changedRatio": 0.3079,
+      "meanDistance": 27.7
+    },
+    {
+      "from": 40,
+      "to": 41,
+      "changedRatio": 0.2604,
+      "meanDistance": 20.88
+    },
+    {
+      "from": 41,
+      "to": 42,
+      "changedRatio": 0.2703,
+      "meanDistance": 22.24
+    },
+    {
+      "from": 42,
+      "to": 43,
+      "changedRatio": 0.2334,
+      "meanDistance": 19.9
+    },
+    {
+      "from": 43,
+      "to": 44,
+      "changedRatio": 0,
+      "meanDistance": 0
+    },
+    {
+      "from": 44,
+      "to": 45,
+      "changedRatio": 0.2406,
+      "meanDistance": 23.26
+    },
+    {
+      "from": 45,
+      "to": 46,
+      "changedRatio": 0.2893,
+      "meanDistance": 22.76
+    },
+    {
+      "from": 46,
+      "to": 47,
+      "changedRatio": 0.2857,
+      "meanDistance": 21.11
+    },
+    {
+      "from": 48,
+      "to": 49,
+      "changedRatio": 0.4612,
+      "meanDistance": 52.58
+    },
+    {
+      "from": 49,
+      "to": 50,
+      "changedRatio": 0.5025,
+      "meanDistance": 61
+    },
+    {
+      "from": 50,
+      "to": 51,
+      "changedRatio": 0.55,
+      "meanDistance": 72.7
+    },
+    {
+      "from": 51,
+      "to": 52,
+      "changedRatio": 0.3308,
+      "meanDistance": 40.53
+    },
+    {
+      "from": 52,
+      "to": 53,
+      "changedRatio": 0.4994,
+      "meanDistance": 59.3
+    },
+    {
+      "from": 53,
+      "to": 54,
+      "changedRatio": 0.3576,
+      "meanDistance": 41.81
+    },
+    {
+      "from": 54,
+      "to": 55,
+      "changedRatio": 0.207,
+      "meanDistance": 21.76
+    },
+    {
+      "from": 56,
+      "to": 57,
+      "changedRatio": 0.1984,
+      "meanDistance": 23.76
+    },
+    {
+      "from": 57,
+      "to": 58,
+      "changedRatio": 0.1305,
+      "meanDistance": 15.53
+    },
+    {
+      "from": 58,
+      "to": 59,
+      "changedRatio": 0.1892,
+      "meanDistance": 24.85
+    },
+    {
+      "from": 59,
+      "to": 60,
+      "changedRatio": 0.2762,
+      "meanDistance": 36.58
+    },
+    {
+      "from": 60,
+      "to": 61,
+      "changedRatio": 0.196,
+      "meanDistance": 21.93
+    },
+    {
+      "from": 61,
+      "to": 62,
+      "changedRatio": 0.1591,
+      "meanDistance": 17.3
+    },
+    {
+      "from": 62,
+      "to": 63,
+      "changedRatio": 0.2081,
+      "meanDistance": 25.25
+    },
+    {
+      "from": 64,
+      "to": 65,
+      "changedRatio": 0.5294,
+      "meanDistance": 66.1
+    },
+    {
+      "from": 65,
+      "to": 66,
+      "changedRatio": 0.6226,
+      "meanDistance": 79.67
+    },
+    {
+      "from": 66,
+      "to": 67,
+      "changedRatio": 0.3023,
+      "meanDistance": 32.13
+    },
+    {
+      "from": 67,
+      "to": 68,
+      "changedRatio": 0,
+      "meanDistance": 0
+    },
+    {
+      "from": 68,
+      "to": 69,
+      "changedRatio": 0.6183,
+      "meanDistance": 80.72
+    },
+    {
+      "from": 69,
+      "to": 70,
+      "changedRatio": 0.6,
+      "meanDistance": 76.99
+    },
+    {
+      "from": 70,
+      "to": 71,
+      "changedRatio": 0.3145,
+      "meanDistance": 29.01
+    },
+    {
+      "from": 72,
+      "to": 73,
+      "changedRatio": 0.3657,
+      "meanDistance": 39.62
+    },
+    {
+      "from": 73,
+      "to": 74,
+      "changedRatio": 0.3544,
+      "meanDistance": 33.08
+    },
+    {
+      "from": 74,
+      "to": 75,
+      "changedRatio": 0.302,
+      "meanDistance": 31.13
+    },
+    {
+      "from": 75,
+      "to": 76,
+      "changedRatio": 0.3642,
+      "meanDistance": 36.11
+    },
+    {
+      "from": 76,
+      "to": 77,
+      "changedRatio": 0.3839,
+      "meanDistance": 44.75
+    },
+    {
+      "from": 77,
+      "to": 78,
+      "changedRatio": 0.581,
+      "meanDistance": 68.08
+    },
+    {
+      "from": 78,
+      "to": 79,
+      "changedRatio": 0.2772,
+      "meanDistance": 26.01
+    }
+  ],
+  "duplicateGroups": [
+    [
+      3,
+      4
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      19,
+      20
+    ],
+    [
+      27,
+      28
+    ],
+    [
+      35,
+      36
+    ],
+    [
+      43,
+      44
+    ],
+    [
+      67,
+      68
+    ]
+  ],
+  "mugDetection": [
+    {
+      "frame": 72,
+      "whitePixels": 16,
+      "extraWhitePixels": 4,
+      "whiteCentroid": {
+        "x": 34.5,
+        "y": 43.5
+      }
+    },
+    {
+      "frame": 73,
+      "whitePixels": 24,
+      "extraWhitePixels": 12,
+      "whiteCentroid": {
+        "x": 35.71,
+        "y": 37.79
+      }
+    },
+    {
+      "frame": 74,
+      "whitePixels": 22,
+      "extraWhitePixels": 10,
+      "whiteCentroid": {
+        "x": 35.95,
+        "y": 36.27
+      }
+    },
+    {
+      "frame": 75,
+      "whitePixels": 25,
+      "extraWhitePixels": 13,
+      "whiteCentroid": {
+        "x": 35.8,
+        "y": 35.84
+      }
+    },
+    {
+      "frame": 76,
+      "whitePixels": 23,
+      "extraWhitePixels": 11,
+      "whiteCentroid": {
+        "x": 35.17,
+        "y": 35.78
+      }
+    },
+    {
+      "frame": 77,
+      "whitePixels": 30,
+      "extraWhitePixels": 18,
+      "whiteCentroid": {
+        "x": 34.83,
+        "y": 41.33
+      }
+    },
+    {
+      "frame": 78,
+      "whitePixels": 20,
+      "extraWhitePixels": 8,
+      "whiteCentroid": {
+        "x": 34.2,
+        "y": 45.35
+      }
+    },
+    {
+      "frame": 79,
+      "whitePixels": 13,
+      "extraWhitePixels": 1,
+      "whiteCentroid": {
+        "x": 34.62,
+        "y": 44.85
+      }
+    }
+  ],
+  "synthesizedRows": [
+    {
+      "row": 0,
+      "insertedColumn": 4,
+      "duplicatedSourceColumn": 3,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    },
+    {
+      "row": 1,
+      "insertedColumn": 4,
+      "duplicatedSourceColumn": 3,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    },
+    {
+      "row": 2,
+      "insertedColumn": 4,
+      "duplicatedSourceColumn": 3,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    },
+    {
+      "row": 3,
+      "insertedColumn": 4,
+      "duplicatedSourceColumn": 3,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    },
+    {
+      "row": 4,
+      "insertedColumn": 4,
+      "duplicatedSourceColumn": 3,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    },
+    {
+      "row": 5,
+      "insertedColumn": 4,
+      "duplicatedSourceColumn": 3,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    },
+    {
+      "row": 6,
+      "insertedColumn": 7,
+      "duplicatedSourceColumn": 6,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    },
+    {
+      "row": 7,
+      "insertedColumn": 4,
+      "duplicatedSourceColumn": 3,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    },
+    {
+      "row": 8,
+      "insertedColumn": 4,
+      "duplicatedSourceColumn": 3,
+      "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+    }
+  ]
+}

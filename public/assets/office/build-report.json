@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-11-17T04:19:39.631Z",
+  "sourceArt": [
+    "architecture.png",
+    "workstations.png",
+    "equipment.png",
+    "reception-meeting.png"
+  ],
+  "floorTiles": 10,
+  "objectAssets": 64,
+  "map": {
+    "width": 40,
+    "height": 30,
+    "rooms": 8,
+    "objects": 80
+  }
+}

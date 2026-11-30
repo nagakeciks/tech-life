@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "assertions": 18,
+  "failures": [],
+  "cases": [
+    {
+      "name": "southeast",
+      "start": {
+        "x": 14,
+        "y": 20
+      },
+      "expected": {
+        "x": 11,
+        "y": 17
+      },
+      "player": "nw",
+      "target": "se"
+    },
+    {
+      "name": "southwest",
+      "start": {
+        "x": 6,
+        "y": 20
+      },
+      "expected": {
+        "x": 9,
+        "y": 17
+      },
+      "player": "ne",
+      "target": "sw"
+    },
+    {
+      "name": "northeast",
+      "start": {
+        "x": 14,
+        "y": 12
+      },
+      "expected": {
+        "x": 11,
+        "y": 15
+      },
+      "player": "sw",
+      "target": "ne"
+    },
+    {
+      "name": "northwest",
+      "start": {
+        "x": 6,
+        "y": 12
+      },
+      "expected": {
+        "x": 9,
+        "y": 15
+      },
+      "player": "se",
+      "target": "nw"
+    }
+  ]
+}

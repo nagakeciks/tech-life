@@ -1,0 +1,3197 @@
+{
+  "version": 1,
+  "tileSize": 32,
+  "objectFrame": {
+    "width": 128,
+    "height": 128,
+    "columns": 8
+  },
+  "textures": {
+    "floors": "/assets/office/tiles/office_floors.png",
+    "objects": "/assets/office/furniture/office_objects.png",
+    "directionalWorkstations": "/assets/office/furniture/office_workstations_directional.png"
+  },
+  "floors": [
+    {
+      "assetId": "floor_office",
+      "frame": 0,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_carpet_blue",
+      "frame": 1,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_carpet_gray",
+      "frame": 2,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_corridor",
+      "frame": 3,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_meeting",
+      "frame": 4,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_manager",
+      "frame": 5,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_pantry",
+      "frame": 6,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_server",
+      "frame": 7,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_reception",
+      "frame": 8,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "assetId": "floor_transition",
+      "frame": 9,
+      "width": 32,
+      "height": 32
+    }
+  ],
+  "assets": [
+    {
+      "assetId": "wall_north",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 0,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "wall_south",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 1,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "wall_east",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 2,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "wall_west",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 3,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "wall_inner_corner",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 4,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "wall_outer_corner",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 5,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "glass_partition",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 6,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "solid_partition",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 7,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "door_open",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 8,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "door_glass",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 9,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "door_standard",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 10,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "window",
+      "category": "structure",
+      "texture": "office_objects",
+      "frame": 11,
+      "width": 64,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "desk_single",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 12,
+      "width": 64,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": -8,
+          "offsetY": 22,
+          "facing": "se",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ]
+    },
+    {
+      "assetId": "desk_large",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 13,
+      "width": 96,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 84,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": -8,
+          "offsetY": 26,
+          "facing": "se",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ]
+    },
+    {
+      "assetId": "chair_back",
+      "category": "chairLayer",
+      "texture": "office_objects",
+      "frame": 14,
+      "width": 32,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "chair_seat",
+      "category": "chairLayer",
+      "texture": "office_objects",
+      "frame": 15,
+      "width": 32,
+      "height": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "chair_front",
+      "category": "chairLayer",
+      "texture": "office_objects",
+      "frame": 16,
+      "width": 32,
+      "height": 28,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "chair_office",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 17,
+      "width": 32,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "sit",
+          "offsetX": 0,
+          "offsetY": 0,
+          "facing": "se",
+          "approachX": -1,
+          "approachY": 1
+        }
+      ],
+      "workstationCalibration": {
+        "characterOffsetX": 0,
+        "characterOffsetY": 0,
+        "chairOffsetX": 0,
+        "chairOffsetY": 0,
+        "characterDepthOffset": -1,
+        "chairBackDepthOffset": -3,
+        "chairSeatDepthOffset": -2,
+        "chairFrontDepthOffset": -2,
+        "characterScale": 0.92,
+        "chairLayers": {
+          "back": "chair_back",
+          "seat": "chair_seat",
+          "front": "chair_front"
+        },
+        "measuredSeatSurface": {
+          "x": 0,
+          "y": -18
+        },
+        "estimatedHipFrameOffset": {
+          "x": -1,
+          "y": -19
+        },
+        "limitation": "chair_front includes a solid center cushion that hides the seated legs when rendered above the character; retain its artwork behind the character until the layer is split by art production."
+      }
+    },
+    {
+      "assetId": "chair_executive",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 18,
+      "width": 40,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 28,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "sit",
+          "offsetX": 0,
+          "offsetY": -4,
+          "facing": "se",
+          "approachX": -1,
+          "approachY": 1
+        }
+      ]
+    },
+    {
+      "assetId": "monitor_off",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 19,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "animationStates": {
+        "active": "monitor_on"
+      }
+    },
+    {
+      "assetId": "monitor_on",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 20,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "keyboard",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 21,
+      "width": 32,
+      "height": 16,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "mouse",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 22,
+      "width": 16,
+      "height": 16,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "laptop",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 23,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 12,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 12,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "computer_tower",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 24,
+      "width": 24,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 16,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "server",
+          "offsetX": 0,
+          "offsetY": 18,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "desk_phone",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 25,
+      "width": 24,
+      "height": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [
+        {
+          "type": "reception",
+          "offsetX": 0,
+          "offsetY": 12,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "desk_lamp",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 26,
+      "width": 24,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "printer_idle",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 27,
+      "width": 48,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 36,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "print",
+          "offsetX": 0,
+          "offsetY": 18,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "animationStates": {
+        "active": "printer_printing"
+      },
+      "interactionDurationMs": 850
+    },
+    {
+      "assetId": "printer_printing",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 28,
+      "width": 48,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 36,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "photocopier",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 29,
+      "width": 48,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 36,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "print",
+          "offsetX": 0,
+          "offsetY": 22,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "paper_shredder",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 30,
+      "width": 32,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "storage",
+          "offsetX": 0,
+          "offsetY": 18,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "filing_cabinet",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 31,
+      "width": 32,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "storage",
+          "offsetX": 0,
+          "offsetY": 18,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "storage_cupboard",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 32,
+      "width": 48,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 36,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "storage",
+          "offsetX": 0,
+          "offsetY": 24,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "bookshelf",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 33,
+      "width": 48,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 36,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "storage",
+          "offsetX": 0,
+          "offsetY": -24,
+          "facing": "se",
+          "approachX": -2,
+          "approachY": -2
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "whiteboard",
+      "category": "wallDecor",
+      "texture": "office_objects",
+      "frame": 34,
+      "width": 64,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 80,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "noticeboard",
+      "category": "wallDecor",
+      "texture": "office_objects",
+      "frame": 35,
+      "width": 64,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 80,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "office_clock",
+      "category": "wallDecor",
+      "texture": "office_objects",
+      "frame": 36,
+      "width": 24,
+      "height": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 80,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "water_dispenser",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 37,
+      "width": 32,
+      "height": 56,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 18.666666666666668,
+        "offsetX": 0,
+        "offsetY": -7
+      },
+      "interactionPoints": [
+        {
+          "type": "water",
+          "offsetX": 0,
+          "offsetY": 22,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "coffee_idle",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 38,
+      "width": 40,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 28,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "coffee",
+          "offsetX": 0,
+          "offsetY": 18,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "animationStates": {
+        "active": "coffee_brewing"
+      },
+      "interactionDurationMs": 750
+    },
+    {
+      "assetId": "coffee_brewing",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 39,
+      "width": 40,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 28,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "microwave",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 40,
+      "width": 40,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 28,
+        "height": 12,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "microwave",
+          "offsetX": 0,
+          "offsetY": 16,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "mini_fridge",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 41,
+      "width": 40,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 28,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "fridge",
+          "offsetX": 0,
+          "offsetY": 20,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "trash_bin",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 42,
+      "width": 24,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 16,
+        "height": 12,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "recycling_bin",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 43,
+      "width": 24,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 16,
+        "height": 12,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "server_rack_idle",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 44,
+      "width": 40,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 28,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "server",
+          "offsetX": 0,
+          "offsetY": 24,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "animationStates": {
+        "active": "server_rack_active"
+      },
+      "interactionDurationMs": 900
+    },
+    {
+      "assetId": "server_rack_active",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 45,
+      "width": 40,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 28,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "network_cabinet",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 46,
+      "width": 48,
+      "height": 56,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 36,
+        "height": 18.666666666666668,
+        "offsetX": 0,
+        "offsetY": -7
+      },
+      "interactionPoints": [
+        {
+          "type": "server",
+          "offsetX": 0,
+          "offsetY": 18,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "ups_unit",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 47,
+      "width": 32,
+      "height": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 12,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "server",
+          "offsetX": 0,
+          "offsetY": 14,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "meeting_table_6",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 48,
+      "width": 96,
+      "height": 72,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 84,
+        "height": 24,
+        "offsetX": 0,
+        "offsetY": -9
+      },
+      "interactionPoints": [
+        {
+          "type": "meeting",
+          "slotId": "meeting_nw",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": -32,
+          "offsetY": -20,
+          "facing": "se",
+          "approachX": -3,
+          "approachY": -2
+        },
+        {
+          "type": "meeting",
+          "slotId": "meeting_n",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 0,
+          "offsetY": -24,
+          "facing": "se",
+          "approachX": 0,
+          "approachY": -3
+        },
+        {
+          "type": "meeting",
+          "slotId": "meeting_ne",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 32,
+          "offsetY": -20,
+          "facing": "sw",
+          "approachX": 3,
+          "approachY": -2
+        },
+        {
+          "type": "meeting",
+          "slotId": "meeting_sw",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": -32,
+          "offsetY": 20,
+          "facing": "ne",
+          "approachX": -3,
+          "approachY": 3
+        },
+        {
+          "type": "meeting",
+          "slotId": "meeting_s",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 0,
+          "offsetY": 24,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 3
+        },
+        {
+          "type": "meeting",
+          "slotId": "meeting_se",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 32,
+          "offsetY": 20,
+          "facing": "nw",
+          "approachX": 3,
+          "approachY": 3
+        }
+      ],
+      "interactionDurationMs": 1500
+    },
+    {
+      "assetId": "meeting_table_4",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 49,
+      "width": 72,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 60,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "meeting",
+          "slotId": "meeting_nw",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": -24,
+          "offsetY": -18,
+          "facing": "se",
+          "approachX": -2,
+          "approachY": -2
+        },
+        {
+          "type": "meeting",
+          "slotId": "meeting_ne",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 24,
+          "offsetY": -18,
+          "facing": "sw",
+          "approachX": 2,
+          "approachY": -2
+        },
+        {
+          "type": "meeting",
+          "slotId": "meeting_sw",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": -24,
+          "offsetY": 18,
+          "facing": "ne",
+          "approachX": -2,
+          "approachY": 2
+        },
+        {
+          "type": "meeting",
+          "slotId": "meeting_se",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 24,
+          "offsetY": 18,
+          "facing": "nw",
+          "approachX": 2,
+          "approachY": 2
+        }
+      ],
+      "interactionDurationMs": 1500
+    },
+    {
+      "assetId": "meeting_chair",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 50,
+      "width": 32,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "reception_desk",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 51,
+      "width": 96,
+      "height": 56,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 84,
+        "height": 18.666666666666668,
+        "offsetX": 0,
+        "offsetY": -7
+      },
+      "interactionPoints": [
+        {
+          "type": "reception",
+          "offsetX": 0,
+          "offsetY": 22,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 2
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "waiting_sofa",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 52,
+      "width": 80,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 68,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "waiting",
+          "slotId": "waiting_left",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": -20,
+          "offsetY": 8,
+          "facing": "se",
+          "approachX": -3,
+          "approachY": 1
+        },
+        {
+          "type": "waiting",
+          "slotId": "waiting_right",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 20,
+          "offsetY": 8,
+          "facing": "sw",
+          "approachX": 3,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 1200
+    },
+    {
+      "assetId": "visitor_chair",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 53,
+      "width": 32,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "coffee_table",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 54,
+      "width": 48,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 36,
+        "height": 12,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "reception_computer",
+      "category": "equipment",
+      "texture": "office_objects",
+      "frame": 55,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 12,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "reception",
+          "offsetX": 0,
+          "offsetY": 18,
+          "facing": "ne",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "interactionDurationMs": 650
+    },
+    {
+      "assetId": "plant_tall",
+      "category": "decoration",
+      "texture": "office_objects",
+      "frame": 56,
+      "width": 32,
+      "height": 56,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 18.666666666666668,
+        "offsetX": 0,
+        "offsetY": -7
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "plant_small",
+      "category": "decoration",
+      "texture": "office_objects",
+      "frame": 57,
+      "width": 24,
+      "height": 28,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "office_art",
+      "category": "wallDecor",
+      "texture": "office_objects",
+      "frame": 58,
+      "width": 48,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 80,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "collaboration_table",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 59,
+      "width": 72,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 60,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "meeting",
+          "slotId": "collab_n",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 0,
+          "offsetY": -16,
+          "facing": "se",
+          "approachX": 0,
+          "approachY": -1
+        },
+        {
+          "type": "meeting",
+          "slotId": "collab_e",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 24,
+          "offsetY": 0,
+          "facing": "sw",
+          "approachX": 2,
+          "approachY": 0
+        },
+        {
+          "type": "meeting",
+          "slotId": "collab_s",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": 0,
+          "offsetY": 16,
+          "facing": "nw",
+          "approachX": 0,
+          "approachY": 1
+        },
+        {
+          "type": "meeting",
+          "slotId": "collab_w",
+          "mode": "standing",
+          "capacity": 1,
+          "offsetX": -24,
+          "offsetY": 0,
+          "facing": "ne",
+          "approachX": -2,
+          "approachY": 0
+        }
+      ],
+      "interactionDurationMs": 1500
+    },
+    {
+      "assetId": "pantry_table",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 60,
+      "width": 64,
+      "height": 56,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 18.666666666666668,
+        "offsetX": 0,
+        "offsetY": -7
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "pantry_chair",
+      "category": "furniture",
+      "texture": "office_objects",
+      "frame": 61,
+      "width": 28,
+      "height": 36,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 16,
+        "height": 12,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": []
+    },
+    {
+      "assetId": "direction_sign",
+      "category": "wallDecor",
+      "texture": "office_objects",
+      "frame": 62,
+      "width": 48,
+      "height": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 80,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "wall_display",
+      "category": "wallDecor",
+      "texture": "office_objects",
+      "frame": 63,
+      "width": 64,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 80,
+      "collision": null,
+      "interactionPoints": []
+    },
+    {
+      "assetId": "desk_single_se",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 0,
+      "width": 64,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 22,
+          "facing": "se",
+          "approachX": 1,
+          "approachY": -1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "se"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": -24,
+          "y": -20
+        },
+        "approachPoint": {
+          "x": -56,
+          "y": 12
+        },
+        "monitor": {
+          "x": 8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": -8,
+          "y": -31
+        },
+        "mouse": {
+          "x": 12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": -8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    },
+    {
+      "assetId": "desk_single_sw",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 1,
+      "width": 64,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "sw",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 22,
+          "facing": "sw",
+          "approachX": -1,
+          "approachY": -1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "sw"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": 24,
+          "y": -20
+        },
+        "approachPoint": {
+          "x": 56,
+          "y": 12
+        },
+        "monitor": {
+          "x": -8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": 8,
+          "y": -31
+        },
+        "mouse": {
+          "x": -12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": 8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    },
+    {
+      "assetId": "desk_single_ne",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 2,
+      "width": 64,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "ne",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 22,
+          "facing": "ne",
+          "approachX": 1,
+          "approachY": 1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "ne"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": -24,
+          "y": 20
+        },
+        "approachPoint": {
+          "x": -56,
+          "y": -12
+        },
+        "monitor": {
+          "x": 8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": -8,
+          "y": -31
+        },
+        "mouse": {
+          "x": 12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": -8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    },
+    {
+      "assetId": "desk_single_nw",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 3,
+      "width": 64,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "nw",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 22,
+          "facing": "nw",
+          "approachX": -1,
+          "approachY": 1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "nw"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": 24,
+          "y": 20
+        },
+        "approachPoint": {
+          "x": 56,
+          "y": -12
+        },
+        "monitor": {
+          "x": -8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": 8,
+          "y": -31
+        },
+        "mouse": {
+          "x": -12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": 8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    },
+    {
+      "assetId": "desk_large_se",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 4,
+      "width": 96,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 84,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 26,
+          "facing": "se",
+          "approachX": 1,
+          "approachY": -1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "se"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": -24,
+          "y": -20
+        },
+        "approachPoint": {
+          "x": -56,
+          "y": 12
+        },
+        "monitor": {
+          "x": 8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": -8,
+          "y": -31
+        },
+        "mouse": {
+          "x": 12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": -8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    },
+    {
+      "assetId": "desk_large_sw",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 5,
+      "width": 96,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "sw",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 84,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 26,
+          "facing": "sw",
+          "approachX": -1,
+          "approachY": -1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "sw"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": 24,
+          "y": -20
+        },
+        "approachPoint": {
+          "x": 56,
+          "y": 12
+        },
+        "monitor": {
+          "x": -8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": 8,
+          "y": -31
+        },
+        "mouse": {
+          "x": -12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": 8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    },
+    {
+      "assetId": "desk_large_ne",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 6,
+      "width": 96,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "ne",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 84,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 26,
+          "facing": "ne",
+          "approachX": 1,
+          "approachY": 1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "ne"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": -24,
+          "y": 20
+        },
+        "approachPoint": {
+          "x": -56,
+          "y": -12
+        },
+        "monitor": {
+          "x": 8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": -8,
+          "y": -31
+        },
+        "mouse": {
+          "x": 12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": -8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    },
+    {
+      "assetId": "desk_large_nw",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 7,
+      "width": 96,
+      "height": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "nw",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 84,
+        "height": 21.333333333333332,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": 0,
+          "offsetY": 26,
+          "facing": "nw",
+          "approachX": -1,
+          "approachY": 1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "nw"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": 24,
+          "y": 20
+        },
+        "approachPoint": {
+          "x": 56,
+          "y": -12
+        },
+        "monitor": {
+          "x": -8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": 8,
+          "y": -31
+        },
+        "mouse": {
+          "x": -12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": 8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    },
+    {
+      "assetId": "chair_office_se",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 8,
+      "width": 32,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "sit",
+          "offsetX": 0,
+          "offsetY": 0,
+          "facing": "se",
+          "approachX": -1,
+          "approachY": 1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "se"
+      ]
+    },
+    {
+      "assetId": "chair_office_sw",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 9,
+      "width": 32,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "sw",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "sit",
+          "offsetX": 0,
+          "offsetY": 0,
+          "facing": "sw",
+          "approachX": 1,
+          "approachY": 1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "sw"
+      ]
+    },
+    {
+      "assetId": "chair_office_ne",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 10,
+      "width": 32,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "ne",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "sit",
+          "offsetX": 0,
+          "offsetY": 0,
+          "facing": "ne",
+          "approachX": -1,
+          "approachY": -1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "ne"
+      ]
+    },
+    {
+      "assetId": "chair_office_nw",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 11,
+      "width": 32,
+      "height": 40,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "nw",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 20,
+        "height": 13.333333333333334,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "sit",
+          "offsetX": 0,
+          "offsetY": 0,
+          "facing": "nw",
+          "approachX": 1,
+          "approachY": -1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "nw"
+      ]
+    },
+    {
+      "assetId": "monitor_on_se",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 12,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "se"
+      ]
+    },
+    {
+      "assetId": "monitor_on_sw",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 13,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "sw",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "sw"
+      ]
+    },
+    {
+      "assetId": "monitor_on_ne",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 14,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "ne",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "ne"
+      ]
+    },
+    {
+      "assetId": "monitor_on_nw",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 15,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "nw",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "nw"
+      ]
+    },
+    {
+      "assetId": "monitor_off_se",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 16,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "se"
+      ],
+      "animationStates": {
+        "active": "monitor_on_se"
+      }
+    },
+    {
+      "assetId": "monitor_off_sw",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 17,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "sw",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "sw"
+      ],
+      "animationStates": {
+        "active": "monitor_on_sw"
+      }
+    },
+    {
+      "assetId": "monitor_off_ne",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 18,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "ne",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "ne"
+      ],
+      "animationStates": {
+        "active": "monitor_on_ne"
+      }
+    },
+    {
+      "assetId": "monitor_off_nw",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 19,
+      "width": 32,
+      "height": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "nw",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "nw"
+      ],
+      "animationStates": {
+        "active": "monitor_on_nw"
+      }
+    },
+    {
+      "assetId": "keyboard_se",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 20,
+      "width": 32,
+      "height": 16,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "se"
+      ]
+    },
+    {
+      "assetId": "keyboard_sw",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 21,
+      "width": 32,
+      "height": 16,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "sw",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "sw"
+      ]
+    },
+    {
+      "assetId": "keyboard_ne",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 22,
+      "width": 32,
+      "height": 16,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "ne",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "ne"
+      ]
+    },
+    {
+      "assetId": "keyboard_nw",
+      "category": "equipment",
+      "texture": "office_workstations_directional",
+      "frame": 23,
+      "width": 32,
+      "height": 16,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "nw",
+      "renderDepthOffset": 0,
+      "collision": null,
+      "interactionPoints": [],
+      "compatibleSeatedDirections": [
+        "nw"
+      ]
+    },
+    {
+      "assetId": "desk_workstation_se",
+      "category": "furniture",
+      "texture": "office_workstations_directional",
+      "frame": 2,
+      "width": 64,
+      "height": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 1
+      },
+      "orientation": "se",
+      "renderDepthOffset": 0,
+      "collision": {
+        "type": "rectangle",
+        "width": 52,
+        "height": 16,
+        "offsetX": 0,
+        "offsetY": -6
+      },
+      "interactionPoints": [
+        {
+          "type": "work",
+          "offsetX": -8,
+          "offsetY": 22,
+          "facing": "se",
+          "approachX": 0,
+          "approachY": 1
+        }
+      ],
+      "compatibleSeatedDirections": [
+        "se"
+      ],
+      "workstationSurface": {
+        "seatAnchor": {
+          "x": -24,
+          "y": -20
+        },
+        "approachPoint": {
+          "x": -56,
+          "y": 12
+        },
+        "monitor": {
+          "x": 8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": -8,
+          "y": -31
+        },
+        "mouse": {
+          "x": 12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": -8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      }
+    }
+  ],
+  "workstationLayouts": [
+    {
+      "orientation": "se",
+      "deskOffset": {
+        "x": 24,
+        "y": 20
+      },
+      "tabletopAnchors": {
+        "seatAnchor": {
+          "x": -24,
+          "y": -20
+        },
+        "approachPoint": {
+          "x": -56,
+          "y": 12
+        },
+        "monitor": {
+          "x": 8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": -8,
+          "y": -31
+        },
+        "mouse": {
+          "x": 12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": -8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      },
+      "monitorView": "back",
+      "monitorOffset": {
+        "x": 32,
+        "y": -3
+      },
+      "keyboardOffset": {
+        "x": 16,
+        "y": -11
+      },
+      "workTargetOffset": {
+        "x": 16,
+        "y": -11
+      },
+      "depthOffsets": {
+        "monitor": 2,
+        "desk": 1,
+        "keyboard": 3
+      },
+      "components": {
+        "deskSingle": "desk_workstation_se",
+        "deskLarge": "desk_workstation_se",
+        "chair": "chair_office",
+        "monitorOn": "monitor_on_se",
+        "monitorOff": "monitor_off_se",
+        "keyboard": "keyboard_se"
+      },
+      "seatedAnimationSupported": true,
+      "limitation": "Production seated and typing animations support southeast only. The monitor intentionally shows its back because its screen faces the seated character."
+    },
+    {
+      "orientation": "sw",
+      "deskOffset": {
+        "x": -24,
+        "y": 20
+      },
+      "tabletopAnchors": {
+        "seatAnchor": {
+          "x": 24,
+          "y": -20
+        },
+        "approachPoint": {
+          "x": 56,
+          "y": 12
+        },
+        "monitor": {
+          "x": -8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": 8,
+          "y": -31
+        },
+        "mouse": {
+          "x": -12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": 8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      },
+      "monitorView": "back-side",
+      "monitorOffset": {
+        "x": -32,
+        "y": -3
+      },
+      "keyboardOffset": {
+        "x": -16,
+        "y": -11
+      },
+      "workTargetOffset": {
+        "x": -16,
+        "y": -11
+      },
+      "depthOffsets": {
+        "monitor": 2,
+        "desk": 1,
+        "keyboard": 3
+      },
+      "components": {
+        "deskSingle": "desk_single_sw",
+        "deskLarge": "desk_large_sw",
+        "chair": "chair_office_sw",
+        "monitorOn": "monitor_on_sw",
+        "monitorOff": "monitor_off_sw",
+        "keyboard": "keyboard_sw"
+      },
+      "seatedAnimationSupported": false,
+      "limitation": "Directional furniture artwork is available for sw, but compatible seated/typing character animation frames are unavailable."
+    },
+    {
+      "orientation": "ne",
+      "deskOffset": {
+        "x": 24,
+        "y": -20
+      },
+      "tabletopAnchors": {
+        "seatAnchor": {
+          "x": -24,
+          "y": 20
+        },
+        "approachPoint": {
+          "x": -56,
+          "y": -12
+        },
+        "monitor": {
+          "x": 8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": -8,
+          "y": -31
+        },
+        "mouse": {
+          "x": 12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": -8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      },
+      "monitorView": "screen-side",
+      "monitorOffset": {
+        "x": 32,
+        "y": -43
+      },
+      "keyboardOffset": {
+        "x": 16,
+        "y": -51
+      },
+      "workTargetOffset": {
+        "x": 16,
+        "y": -51
+      },
+      "depthOffsets": {
+        "monitor": 2,
+        "desk": 1,
+        "keyboard": 3
+      },
+      "components": {
+        "deskSingle": "desk_single_ne",
+        "deskLarge": "desk_large_ne",
+        "chair": "chair_office_ne",
+        "monitorOn": "monitor_on_ne",
+        "monitorOff": "monitor_off_ne",
+        "keyboard": "keyboard_ne"
+      },
+      "seatedAnimationSupported": false,
+      "limitation": "Directional furniture artwork is available for ne, but compatible seated/typing character animation frames are unavailable."
+    },
+    {
+      "orientation": "nw",
+      "deskOffset": {
+        "x": -24,
+        "y": -20
+      },
+      "tabletopAnchors": {
+        "seatAnchor": {
+          "x": 24,
+          "y": 20
+        },
+        "approachPoint": {
+          "x": 56,
+          "y": -12
+        },
+        "monitor": {
+          "x": -8,
+          "y": -23
+        },
+        "keyboard": {
+          "x": 8,
+          "y": -31
+        },
+        "mouse": {
+          "x": -12,
+          "y": -30
+        },
+        "workTarget": {
+          "x": 8,
+          "y": -31
+        },
+        "tabletopBounds": {
+          "x": -28,
+          "y": -42,
+          "width": 56,
+          "height": 18
+        },
+        "deskFrontOcclusionLine": {
+          "from": {
+            "x": -28,
+            "y": -22
+          },
+          "to": {
+            "x": 28,
+            "y": -22
+          }
+        }
+      },
+      "monitorView": "screen",
+      "monitorOffset": {
+        "x": -32,
+        "y": -43
+      },
+      "keyboardOffset": {
+        "x": -16,
+        "y": -51
+      },
+      "workTargetOffset": {
+        "x": -16,
+        "y": -51
+      },
+      "depthOffsets": {
+        "monitor": 2,
+        "desk": 1,
+        "keyboard": 3
+      },
+      "components": {
+        "deskSingle": "desk_single_nw",
+        "deskLarge": "desk_large_nw",
+        "chair": "chair_office_nw",
+        "monitorOn": "monitor_on_nw",
+        "monitorOff": "monitor_off_nw",
+        "keyboard": "keyboard_nw"
+      },
+      "seatedAnimationSupported": false,
+      "limitation": "Directional furniture artwork is available for nw, but compatible seated/typing character animation frames are unavailable."
+    }
+  ]
+}

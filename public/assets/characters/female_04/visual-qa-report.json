@@ -1,0 +1,13 @@
+{
+  "characterId": "female_04",
+  "status": "approved",
+  "reviewedAt": "2026-11-16T16:58:45.922Z",
+  "correctedAnimations": [
+    "sit_down",
+    "typing"
+  ],
+  "furnitureCompatibility": "approved in Phaser comparison scene",
+  "preservedFrameCount": 64,
+  "technicalStatus": "pass",
+  "remainingWarnings": []
+}

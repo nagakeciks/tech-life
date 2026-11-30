@@ -1,0 +1,142 @@
+{
+  "generatedAt": "2026-11-18T01:21:48.131Z",
+  "status": "passed",
+  "summary": {
+    "checks": 29,
+    "passed": 29,
+    "errors": 0,
+    "warnings": 0
+  },
+  "errors": [],
+  "warnings": [],
+  "checks": [
+    {
+      "message": "Floor atlas uses exact 32×32 frames",
+      "passed": true
+    },
+    {
+      "message": "Floor manifest matches atlas frame count",
+      "passed": true
+    },
+    {
+      "message": "Object atlas uses exact 128×128 frames",
+      "passed": true
+    },
+    {
+      "message": "Object atlas is RGBA",
+      "passed": true
+    },
+    {
+      "message": "Directional workstation atlas uses 24 exact 128×128 RGBA frames",
+      "passed": true
+    },
+    {
+      "message": "Object atlas preserves transparent prop backgrounds",
+      "passed": true
+    },
+    {
+      "message": "Map is the requested 40×30 grid at 32 pixels",
+      "passed": true
+    },
+    {
+      "message": "Floor layer contains exactly one tile per map cell",
+      "passed": true
+    },
+    {
+      "message": "Every floor tile index is valid",
+      "passed": true
+    },
+    {
+      "message": "Map defines all eight office areas",
+      "passed": true
+    },
+    {
+      "message": "All required room IDs are present",
+      "passed": true
+    },
+    {
+      "message": "Placed object IDs are unique",
+      "passed": true
+    },
+    {
+      "message": "Every map object references a manifest asset",
+      "passed": true
+    },
+    {
+      "message": "Every object anchor is inside world bounds",
+      "passed": true
+    },
+    {
+      "message": "Core furniture, layered chair, equipment, and decoration assets exist",
+      "passed": true
+    },
+    {
+      "message": "Equipment active-state references resolve",
+      "passed": true
+    },
+    {
+      "message": "Map includes four IT, six development, and one manager workstation",
+      "passed": true
+    },
+    {
+      "message": "Each workstation has a desk and compatible seat anchor",
+      "passed": true
+    },
+    {
+      "message": "Manifest defines four genuine directional furniture compositions",
+      "passed": true
+    },
+    {
+      "message": "Only southeast is enabled for seated character animation",
+      "passed": true
+    },
+    {
+      "message": "Every production workstation uses explicit directional component asset IDs",
+      "passed": true
+    },
+    {
+      "message": "All production desks use the visually calibrated low-desk frame through the southeast desk alias",
+      "passed": true
+    },
+    {
+      "message": "Production monitor and keyboard positions resolve from calibrated desk-local tabletop anchors",
+      "passed": true
+    },
+    {
+      "message": "Production layout exposes the measured tabletop bounds and front occlusion line",
+      "passed": true
+    },
+    {
+      "message": "Every mapped equipment category has explicit reusable interaction metadata",
+      "passed": true
+    },
+    {
+      "message": "Every mapped equipment instance is marked for its interaction category",
+      "passed": true
+    },
+    {
+      "message": "Large furniture collision footprints occupy every overlapped grid cell",
+      "passed": true
+    },
+    {
+      "message": "Spawn navigation component reaches every room",
+      "passed": true
+    },
+    {
+      "message": "All required interaction objects have a reachable approach cell",
+      "passed": true
+    }
+  ],
+  "diagnostics": {
+    "inaccessibleRooms": [],
+    "inaccessibleInteractions": []
+  },
+  "metrics": {
+    "floorTiles": 10,
+    "objectAssets": 89,
+    "placedObjects": 92,
+    "rooms": 8,
+    "workstations": 11,
+    "navigationReachableCells": 799
+  }
+}

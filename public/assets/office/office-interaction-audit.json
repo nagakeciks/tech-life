@@ -1,0 +1,1105 @@
+{
+  "generatedAt": "2026-11-18T01:21:49.051Z",
+  "status": "needs_visual_review",
+  "workstations": [
+    {
+      "id": "dev_ws_1",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "dev_ws_2",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "dev_ws_3",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "dev_ws_4",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "dev_ws_5",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "dev_ws_6",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "it_ws_1",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "it_ws_2",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "it_ws_3",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "it_ws_4",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_office",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "id": "manager_ws",
+      "orientation": "se",
+      "deskVariant": "desk_workstation_se",
+      "chairVariant": "chair_executive",
+      "monitorVariant": "monitor_on_se",
+      "keyboardVariant": "keyboard_se",
+      "screenFacesUser": true,
+      "compatible": true,
+      "visualAlignment": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    }
+  ],
+  "interactions": [
+    {
+      "assetId": "desk_single_se",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "desk_single_sw",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "sw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "desk_single_ne",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "ne"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "desk_single_nw",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "nw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "desk_large_se",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "desk_large_sw",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "sw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "desk_large_ne",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "ne"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "desk_large_nw",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "nw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "chair_office_se",
+      "interactionTypes": [
+        "sit"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "chair_office_sw",
+      "interactionTypes": [
+        "sit"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "sw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "chair_office_ne",
+      "interactionTypes": [
+        "sit"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "ne"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "chair_office_nw",
+      "interactionTypes": [
+        "sit"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "nw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "monitor_off_se",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "state variant of monitor_on_se",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "monitor_off_sw",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "sw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "state variant of monitor_on_sw",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "monitor_off_ne",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "ne"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "state variant of monitor_on_ne",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "monitor_off_nw",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "nw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "state variant of monitor_on_nw",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "monitor_on_se",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 11,
+      "navigation": "pass (workstation resolver)",
+      "runtime": "handled by production workstation group",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "monitor_on_sw",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "sw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "not instantiated",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "PASS"
+    },
+    {
+      "assetId": "monitor_on_ne",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "ne"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "not instantiated",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "PASS"
+    },
+    {
+      "assetId": "monitor_on_nw",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "nw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "not instantiated",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "PASS"
+    },
+    {
+      "assetId": "keyboard_se",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 11,
+      "navigation": "pass (workstation resolver)",
+      "runtime": "handled by production workstation group",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "keyboard_sw",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "sw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "not instantiated",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "PASS"
+    },
+    {
+      "assetId": "keyboard_ne",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "ne"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "not instantiated",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "PASS"
+    },
+    {
+      "assetId": "keyboard_nw",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "nw"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "not instantiated",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "PASS"
+    },
+    {
+      "assetId": "desk_workstation_se",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 11,
+      "navigation": "pass (workstation resolver)",
+      "runtime": "handled by production workstation group",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "chair_office",
+      "interactionTypes": [
+        "sit"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 10,
+      "navigation": "pass (workstation resolver)",
+      "runtime": "handled by production workstation group",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "chair_executive",
+      "interactionTypes": [
+        "sit"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass (workstation resolver)",
+      "runtime": "handled by production workstation group",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "mouse",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "intentionally non-interactive",
+      "visualQa": "not applicable",
+      "status": "PASS"
+    },
+    {
+      "assetId": "laptop",
+      "interactionTypes": [
+        "work"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "computer_tower",
+      "interactionTypes": [
+        "server"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "desk_phone",
+      "interactionTypes": [
+        "reception"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "printer_idle",
+      "interactionTypes": [
+        "print"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "printer_printing",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "state variant of printer_idle",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "photocopier",
+      "interactionTypes": [
+        "print"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "paper_shredder",
+      "interactionTypes": [
+        "storage"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "server_rack_idle",
+      "interactionTypes": [
+        "server"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 5,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "server_rack_active",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "state variant of server_rack_idle",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "network_cabinet",
+      "interactionTypes": [
+        "server"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "ups_unit",
+      "interactionTypes": [
+        "server"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "coffee_idle",
+      "interactionTypes": [
+        "coffee"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "coffee_brewing",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "state variant of coffee_idle",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "water_dispenser",
+      "interactionTypes": [
+        "water"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "microwave",
+      "interactionTypes": [
+        "microwave"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "mini_fridge",
+      "interactionTypes": [
+        "fridge"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "pantry_table",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "not_applicable",
+      "runtime": "intentionally non-interactive",
+      "visualQa": "not applicable",
+      "status": "PASS"
+    },
+    {
+      "assetId": "pantry_chair",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 2,
+      "navigation": "not_applicable",
+      "runtime": "standalone seating disabled: compatible directional seated artwork is unavailable",
+      "visualQa": "UNSUPPORTED",
+      "status": "UNSUPPORTED"
+    },
+    {
+      "assetId": "meeting_table_6",
+      "interactionTypes": [
+        "meeting"
+      ],
+      "usableSlots": 6,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "meeting_table_4",
+      "interactionTypes": [
+        "meeting"
+      ],
+      "usableSlots": 4,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "meeting_chair",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 6,
+      "navigation": "not_applicable",
+      "runtime": "standalone seating disabled: compatible directional seated artwork is unavailable",
+      "visualQa": "UNSUPPORTED",
+      "status": "UNSUPPORTED"
+    },
+    {
+      "assetId": "waiting_sofa",
+      "interactionTypes": [
+        "waiting"
+      ],
+      "usableSlots": 2,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 2,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "visitor_chair",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 3,
+      "navigation": "not_applicable",
+      "runtime": "standalone seating disabled: compatible directional seated artwork is unavailable",
+      "visualQa": "UNSUPPORTED",
+      "status": "UNSUPPORTED"
+    },
+    {
+      "assetId": "reception_desk",
+      "interactionTypes": [
+        "reception"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "reception_computer",
+      "interactionTypes": [
+        "reception"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "coffee_table",
+      "interactionTypes": [],
+      "usableSlots": 0,
+      "modes": [],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 2,
+      "navigation": "not_applicable",
+      "runtime": "intentionally non-interactive",
+      "visualQa": "not applicable",
+      "status": "PASS"
+    },
+    {
+      "assetId": "collaboration_table",
+      "interactionTypes": [
+        "meeting"
+      ],
+      "usableSlots": 4,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 1,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "filing_cabinet",
+      "interactionTypes": [
+        "storage"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 0,
+      "navigation": "not_applicable",
+      "runtime": "metadata ready; no map instance",
+      "visualQa": "NEEDS_VISUAL_REVIEW",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "storage_cupboard",
+      "interactionTypes": [
+        "storage"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 2,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    },
+    {
+      "assetId": "bookshelf",
+      "interactionTypes": [
+        "storage"
+      ],
+      "usableSlots": 1,
+      "modes": [
+        "standing"
+      ],
+      "supportedOrientations": [
+        "se"
+      ],
+      "placedInstances": 3,
+      "navigation": "pass",
+      "runtime": "implemented",
+      "visualQa": "fresh runtime action capture blocked by browser permission",
+      "status": "NEEDS_VISUAL_REVIEW"
+    }
+  ],
+  "limitations": [
+    "Furniture artwork exists for all four screen-space directions; only southeast has compatible seated and typing character animation.",
+    "Meeting-table and sofa slots use standing mode because compatible multi-direction seated artwork is unavailable.",
+    "Fresh workstation, meeting, sofa, printer, coffee, and server runtime visual capture is required for final acceptance."
+  ]
+}

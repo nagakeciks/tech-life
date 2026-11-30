@@ -1,0 +1,298 @@
+import { ApiError, ScenarioApiService } from './api';
+import { CareerAssignmentService } from './assignments/service';
+import { D1CareerAssignmentStore, InMemoryCareerAssignmentStore } from './assignments/store';
+import type { CareerAssignmentStore } from './assignments/types';
+import { CareerApiService } from './careers/api';
+import { D1CareerStore, InMemoryCareerStore } from './careers/store';
+import type { CareerStore } from './careers/types';
+import { InterviewApiService } from './interviews/api';
+import { D1InterviewStore, InMemoryInterviewStore } from './interviews/store';
+import type { InterviewStore } from './interviews/types';
+import { CareerProgressionService } from './progression/service';
+import { D1CareerRewardStore, InMemoryCareerRewardStore } from './progression/store';
+import type { CareerRewardStore } from './progression/types';
+import { D1ScenarioSessionStore } from './store';
+import { FinanceService } from './finance/service';
+import { D1FinanceStore, InMemoryFinanceStore } from './finance/store';
+import type { FinanceStore } from './finance/types';
+import { PromotionService } from './promotions/service';
+import { D1PromotionStore, InMemoryPromotionStore } from './promotions/store';
+import type { PromotionStore } from './promotions/types';
+
+export interface Env {
+  DB: D1Database;
+  ENABLE_DEV_ASSIGNMENTS?: string;
+  ENABLE_DEV_INTERVIEWS?: string;
+  ENABLE_WFH_QA_FIXTURES?: string;
+}
+
+export interface RuntimeConfig {
+  enableDevelopmentAssignments?: boolean;
+  enableDevelopmentInterviews?: boolean;
+  enableWfhQaFixtures?: boolean;
+  enforceEmployment?: boolean;
+}
+
+const COOKIE_NAME = 'techlife_dev_session';
+
+function cookieValue(request: Request): string | undefined {
+  const cookie = request.headers.get('Cookie') ?? '';
+  return cookie.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${COOKIE_NAME}=`))?.slice(COOKIE_NAME.length + 1);
+}
+
+function json(body: unknown, status = 200, sessionCookie?: string, secure = false): Response {
+  const headers = new Headers({
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  if (sessionCookie) {
+    headers.set('Set-Cookie', `${COOKIE_NAME}=${sessionCookie}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${secure ? '; Secure' : ''}`);
+  }
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+async function readJson(request: Request): Promise<Record<string, unknown>> {
+  if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) {
+    throw new ApiError(415, 'Send this request as JSON.', 'UNSUPPORTED_MEDIA_TYPE');
+  }
+  try {
+    const value: unknown = await request.json();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('not an object');
+    return value as Record<string, unknown>;
+  } catch {
+    throw new ApiError(400, 'The request body is not valid JSON.', 'INVALID_JSON');
+  }
+}
+
+export async function handleRequest(
+  request: Request,
+  store: D1ScenarioSessionStore | import('./types').ScenarioSessionStore,
+  config: RuntimeConfig = {},
+  interviewStore: InterviewStore = new InMemoryInterviewStore(),
+  careerStore: CareerStore = new InMemoryCareerStore(interviewStore),
+  rewardStore: CareerRewardStore = new InMemoryCareerRewardStore(),
+  assignmentStore: CareerAssignmentStore = new InMemoryCareerAssignmentStore(),
+  financeStore: FinanceStore = new InMemoryFinanceStore(),
+  promotionStore: PromotionStore = new InMemoryPromotionStore(),
+): Promise<Response> {
+  const url = new URL(request.url);
+  const suppliedCookie = cookieValue(request);
+  const ownerSessionId = suppliedCookie && /^[A-Za-z0-9-]{20,100}$/.test(suppliedCookie)
+    ? suppliedCookie
+    : crypto.randomUUID();
+  const service = new ScenarioApiService(store);
+  const careers = new CareerApiService(careerStore, interviewStore);
+  const interviews = new InterviewApiService(interviewStore, undefined, undefined, undefined, careers);
+  const progression = new CareerProgressionService(rewardStore, store, careerStore);
+  const assignments = new CareerAssignmentService(assignmentStore, store, careerStore);
+  const finance = new FinanceService(financeStore, careerStore, assignmentStore, store, rewardStore, undefined, undefined, promotionStore);
+  const promotions = new PromotionService(promotionStore, careerStore, rewardStore, financeStore);
+  let result: unknown;
+  let status = 200;
+
+  try {
+    if (request.method === 'GET' && url.pathname === '/api/health') {
+      result = { status: 'ok', service: 'techlife-scenario-engine' };
+    } else {
+      const assignmentMatch = /^\/api\/scenarios\/([^/]+)\/assignment$/.exec(url.pathname);
+      const sessionMatch = /^\/api\/scenario-sessions\/([^/]+)$/.exec(url.pathname);
+      const decisionMatch = /^\/api\/scenario-sessions\/([^/]+)\/decisions$/.exec(url.pathname);
+      const invitationAcceptMatch = /^\/api\/interview-invitations\/([^/]+)\/accept$/.exec(url.pathname);
+      const interviewAttemptMatch = /^\/api\/interview-attempts\/([^/]+)$/.exec(url.pathname);
+      const interviewAnswerMatch = /^\/api\/interview-attempts\/([^/]+)\/answers$/.exec(url.pathname);
+      const applicationMatch = /^\/api\/job-applications\/([^/]+)$/.exec(url.pathname);
+      const applicationWithdrawMatch = /^\/api\/job-applications\/([^/]+)\/withdraw$/.exec(url.pathname);
+      const applicationDecisionMatch = /^\/api\/job-applications\/([^/]+)\/process-decision$/.exec(url.pathname);
+      const offerMatch = /^\/api\/job-offers\/([^/]+)$/.exec(url.pathname);
+      const offerAcceptMatch = /^\/api\/job-offers\/([^/]+)\/accept$/.exec(url.pathname);
+      const offerDeclineMatch = /^\/api\/job-offers\/([^/]+)\/decline$/.exec(url.pathname);
+      const careerAssignmentAcceptMatch = /^\/api\/career-assignments\/([^/]+)\/accept$/.exec(url.pathname);
+      const promotionAcceptMatch = /^\/api\/promotions\/([^/]+)\/accept$/.exec(url.pathname);
+      const promotionDeclineMatch = /^\/api\/promotions\/([^/]+)\/decline$/.exec(url.pathname);
+      if (request.method === 'GET' && url.pathname === '/api/scenarios') {
+        result = service.assignments();
+      } else if (request.method === 'POST' && url.pathname === '/api/dev/wfh-qa-fixture') {
+        if (!config.enableWfhQaFixtures) throw new ApiError(404, 'API route not found.', 'ROUTE_NOT_FOUND');
+        const [employment, applications, rewards, assignmentRecords, sessions, calendar] = await Promise.all([
+          careerStore.getCurrentEmployment(ownerSessionId), careerStore.listApplications(ownerSessionId),
+          rewardStore.list(ownerSessionId), assignmentStore.list(ownerSessionId), store.listHistory(ownerSessionId),
+          financeStore.getCalendar(ownerSessionId),
+        ]);
+        if (employment || applications.length || rewards.length || assignmentRecords.length || sessions.length || (calendar?.dayIndex ?? 0) !== 0) {
+          throw new ApiError(409, 'WFH QA fixtures require a pristine disposable identity. Existing player progress was not changed.', 'QA_FIXTURE_NOT_PRISTINE');
+        }
+        const profile = await careers.createDevelopmentEmployment(ownerSessionId);
+        result = { fixtureOwnerSessionId: ownerSessionId, profile, assignment: await assignments.currentOrDeliver(ownerSessionId) };
+        status = 201;
+      } else if (request.method === 'POST' && url.pathname === '/api/dev/assignment-offers') {
+        if (!config.enableDevelopmentAssignments) {
+          throw new ApiError(404, 'API route not found.', 'ROUTE_NOT_FOUND');
+        }
+        const input = await readJson(request);
+        result = service.developmentOffer(String(input.scenarioId ?? ''));
+        status = 201;
+      } else if (request.method === 'GET' && url.pathname === '/api/interview-catalog') {
+        result = interviews.catalog();
+      } else if (request.method === 'GET' && url.pathname === '/api/jobs') {
+        result = careers.vacancies();
+      } else if (request.method === 'GET' && url.pathname === '/api/job-applications') {
+        result = await careers.applications(ownerSessionId);
+      } else if (request.method === 'POST' && url.pathname === '/api/job-applications') {
+        const input = await readJson(request);
+        result = await careers.apply(ownerSessionId, input.vacancyId);
+        status = 201;
+      } else if (request.method === 'GET' && applicationMatch) {
+        result = await careers.application(ownerSessionId, decodeURIComponent(applicationMatch[1]!));
+      } else if (request.method === 'POST' && applicationWithdrawMatch) {
+        result = await careers.withdraw(ownerSessionId, decodeURIComponent(applicationWithdrawMatch[1]!));
+      } else if (request.method === 'POST' && applicationDecisionMatch) {
+        result = await careers.processDecision(ownerSessionId, decodeURIComponent(applicationDecisionMatch[1]!));
+      } else if (request.method === 'GET' && offerMatch) {
+        result = await careers.offer(ownerSessionId, decodeURIComponent(offerMatch[1]!));
+      } else if (request.method === 'POST' && offerAcceptMatch) {
+        result = await careers.acceptOffer(ownerSessionId, decodeURIComponent(offerAcceptMatch[1]!));
+      } else if (request.method === 'POST' && offerDeclineMatch) {
+        result = await careers.declineOffer(ownerSessionId, decodeURIComponent(offerDeclineMatch[1]!));
+      } else if (request.method === 'GET' && url.pathname === '/api/career-profile') {
+        const [profile, finances] = await Promise.all([careers.profile(ownerSessionId), finance.overview(ownerSessionId)]);
+        result = { ...profile, finance: {
+          currentMonthlySalarySen: finances.employment?.monthlySalarySen,
+          employmentStartGameDate: finances.employment?.startGameDate.label,
+          nextPayday: finances.calendar.nextPayday.label,
+        } };
+      } else if (request.method === 'GET' && (url.pathname === '/api/calendar' || url.pathname === '/api/calendar/summary')) {
+        result = (await finance.overview(ownerSessionId)).calendar;
+      } else if (request.method === 'POST' && url.pathname === '/api/calendar/advance') {
+        const input = await readJson(request);
+        result = await finance.advance(ownerSessionId, { expectedVersion: input.expectedVersion, requestId: input.requestId });
+      } else if (request.method === 'GET' && url.pathname === '/api/finance') {
+        result = await finance.overview(ownerSessionId);
+      } else if (request.method === 'GET' && url.pathname === '/api/finance/transactions') {
+        result = (await finance.overview(ownerSessionId)).transactions;
+      } else if (request.method === 'GET' && url.pathname === '/api/finance/monthly') {
+        result = (await finance.overview(ownerSessionId)).monthlySummaries;
+      } else if (request.method === 'GET' && url.pathname === '/api/finance/outstanding-expenses') {
+        result = (await finance.overview(ownerSessionId)).obligations.filter((item) => item.remainingAmountSen > 0);
+      } else if (request.method === 'GET' && url.pathname === '/api/payroll') {
+        result = await financeStore.listPayroll(ownerSessionId);
+      } else if (request.method === 'GET' && url.pathname === '/api/career-progress') {
+        result = { ...await progression.dashboard(ownerSessionId), workProgress: await assignments.progress(ownerSessionId) };
+      } else if (request.method === 'GET' && url.pathname === '/api/career-levels') {
+        result = promotions.levels();
+      } else if (request.method === 'GET' && (url.pathname === '/api/promotions'
+        || url.pathname === '/api/promotion-eligibility' || url.pathname === '/api/promotion-requirements')) {
+        result = await promotions.overview(ownerSessionId);
+      } else if (request.method === 'GET' && url.pathname === '/api/promotions/pending') {
+        result = await promotions.pending(ownerSessionId);
+      } else if (request.method === 'GET' && url.pathname === '/api/promotions/history') {
+        result = await promotions.history(ownerSessionId);
+      } else if (request.method === 'POST' && promotionAcceptMatch) {
+        const input = await readJson(request);
+        result = await promotions.accept(ownerSessionId, decodeURIComponent(promotionAcceptMatch[1]!), {
+          expectedVersion: input.expectedVersion, requestId: input.requestId,
+        });
+      } else if (request.method === 'POST' && promotionDeclineMatch) {
+        const input = await readJson(request);
+        result = await promotions.decline(ownerSessionId, decodeURIComponent(promotionDeclineMatch[1]!), {
+          expectedVersion: input.expectedVersion, requestId: input.requestId,
+        });
+      } else if (request.method === 'GET' && url.pathname === '/api/career-rewards') {
+        result = await progression.history(ownerSessionId);
+      } else if (request.method === 'GET' && url.pathname === '/api/career-assignment') {
+        result = await assignments.currentOrDeliver(ownerSessionId);
+      } else if (request.method === 'POST' && careerAssignmentAcceptMatch) {
+        result = await assignments.accept(ownerSessionId, decodeURIComponent(careerAssignmentAcceptMatch[1]!));
+      } else if (request.method === 'GET' && url.pathname === '/api/employment') {
+        result = (await careers.profile(ownerSessionId)).currentEmployment ?? null;
+      } else if (request.method === 'GET' && url.pathname === '/api/employment/history') {
+        result = (await careers.profile(ownerSessionId)).employmentHistory;
+      } else if (request.method === 'POST' && url.pathname === '/api/dev/interview-invitations') {
+        if (!config.enableDevelopmentInterviews) {
+          throw new ApiError(404, 'API route not found.', 'ROUTE_NOT_FOUND');
+        }
+        const input = await readJson(request);
+        result = await interviews.createDevelopmentInvitation(ownerSessionId, input.trackId, input.configurationId, input.companyId);
+        status = 201;
+      } else if (request.method === 'GET' && url.pathname === '/api/interview-invitations') {
+        result = await interviews.invitations(ownerSessionId);
+      } else if (request.method === 'POST' && invitationAcceptMatch) {
+        result = await interviews.acceptInvitation(ownerSessionId, decodeURIComponent(invitationAcceptMatch[1]!));
+      } else if (request.method === 'GET' && url.pathname === '/api/interview-attempts') {
+        result = await interviews.attempts(ownerSessionId);
+      } else if (request.method === 'POST' && url.pathname === '/api/interview-attempts') {
+        const input = await readJson(request);
+        result = await interviews.start(ownerSessionId, String(input.invitationId ?? ''));
+        status = 201;
+      } else if (request.method === 'GET' && interviewAttemptMatch) {
+        result = await interviews.current(ownerSessionId, decodeURIComponent(interviewAttemptMatch[1]!));
+      } else if (request.method === 'POST' && interviewAnswerMatch) {
+        const input = await readJson(request);
+        result = await interviews.answer(ownerSessionId, decodeURIComponent(interviewAnswerMatch[1]!), {
+          questionKey: input.questionKey,
+          choiceId: input.choiceId,
+          expectedVersion: input.expectedVersion,
+          requestId: input.requestId,
+        });
+      } else if (request.method === 'GET' && assignmentMatch) {
+        result = service.assignment(decodeURIComponent(assignmentMatch[1]!));
+      } else if (request.method === 'GET' && url.pathname === '/api/scenario-sessions') {
+        result = await Promise.all((await service.sessions(ownerSessionId)).map((view) => progression.enrich(ownerSessionId, view)));
+      } else if (request.method === 'POST' && url.pathname === '/api/scenario-sessions') {
+        const input = await readJson(request);
+        const developmentBypass = input.development === true && config.enableDevelopmentAssignments === true;
+        let employment: Awaited<ReturnType<CareerStore['getCurrentEmployment']>> = undefined;
+        if (config.enforceEmployment && !developmentBypass) {
+          employment = await careerStore.getCurrentEmployment(ownerSessionId);
+          if (!employment) throw new ApiError(403, 'Accept a .NET Developer job offer before starting normal daily-work assignments.', 'EMPLOYMENT_REQUIRED');
+          if (employment.trackId !== 'dotnet-developer') {
+            throw new ApiError(403, 'Dedicated IT Support daily-work assignments are not available yet. .NET assignments are not available for this role.', 'WORK_TRACK_UNAVAILABLE');
+          }
+        }
+        employment ??= developmentBypass ? undefined : await careerStore.getCurrentEmployment(ownerSessionId);
+        const careerAssignment = config.enforceEmployment && !developmentBypass
+          ? await assignments.authorizeStart(ownerSessionId, String(input.scenarioId ?? ''))
+          : undefined;
+        const view = await service.start(ownerSessionId, String(input.scenarioId ?? ''), developmentBypass
+          ? { source: 'development' }
+          : { source: 'career', employmentId: employment?.id });
+        if (careerAssignment) await assignments.linkSession(ownerSessionId, careerAssignment.id, view.session.id);
+        result = await progression.enrich(ownerSessionId, view);
+        status = 201;
+      } else if (request.method === 'GET' && sessionMatch) {
+        result = await progression.enrich(ownerSessionId, await service.current(ownerSessionId, decodeURIComponent(sessionMatch[1]!)));
+      } else if (request.method === 'POST' && decisionMatch) {
+        const input = await readJson(request);
+        const view = await service.decide(ownerSessionId, decodeURIComponent(decisionMatch[1]!), {
+          actionId: input.actionId,
+          expectedVersion: input.expectedVersion,
+          requestId: input.requestId,
+        });
+        result = await progression.enrich(ownerSessionId, view);
+        if (view.completion) await assignments.completeSession(ownerSessionId, view.session.id);
+      } else {
+        throw new ApiError(404, 'API route not found.', 'ROUTE_NOT_FOUND');
+      }
+    }
+    return json({ data: result }, status, suppliedCookie ? undefined : ownerSessionId, url.protocol === 'https:');
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return json({ error: { code: error.code, message: error.message } }, error.status, suppliedCookie ? undefined : ownerSessionId, url.protocol === 'https:');
+    }
+    console.error('Scenario API error', error);
+    return json({ error: { code: 'INTERNAL_ERROR', message: 'The scenario service is temporarily unavailable.' } }, 500, suppliedCookie ? undefined : ownerSessionId, url.protocol === 'https:');
+  }
+}
+
+export default {
+  fetch(request: Request, env: Env): Promise<Response> {
+    const interviewStore = new D1InterviewStore(env.DB);
+    const promotionStore = new D1PromotionStore(env.DB);
+    return handleRequest(request, new D1ScenarioSessionStore(env.DB), {
+      enableDevelopmentAssignments: env.ENABLE_DEV_ASSIGNMENTS === 'true',
+      enableDevelopmentInterviews: env.ENABLE_DEV_INTERVIEWS === 'true',
+      enableWfhQaFixtures: env.ENABLE_WFH_QA_FIXTURES === 'true',
+      enforceEmployment: true,
+    }, interviewStore, new D1CareerStore(env.DB), new D1CareerRewardStore(env.DB), new D1CareerAssignmentStore(env.DB), new D1FinanceStore(env.DB), promotionStore);
+  },
+};

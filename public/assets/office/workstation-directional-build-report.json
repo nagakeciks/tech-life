@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-11-18T00:33:54.207Z",
+  "sourceFiles": [
+    "desk-single-directions-generated.png",
+    "desk-large-directions-generated.png",
+    "chair-directions-generated.png",
+    "workstation-directions-generated.png"
+  ],
+  "frameSize": 128,
+  "columns": 4,
+  "rows": 6,
+  "assets": [
+    {
+      "assetId": "desk_single_se",
+      "direction": "se",
+      "frame": 0
+    },
+    {
+      "assetId": "desk_single_sw",
+      "direction": "sw",
+      "frame": 1
+    },
+    {
+      "assetId": "desk_single_ne",
+      "direction": "ne",
+      "frame": 2
+    },
+    {
+      "assetId": "desk_single_nw",
+      "direction": "nw",
+      "frame": 3
+    },
+    {
+      "assetId": "desk_large_se",
+      "direction": "se",
+      "frame": 4
+    },
+    {
+      "assetId": "desk_large_sw",
+      "direction": "sw",
+      "frame": 5
+    },
+    {
+      "assetId": "desk_large_ne",
+      "direction": "ne",
+      "frame": 6
+    },
+    {
+      "assetId": "desk_large_nw",
+      "direction": "nw",
+      "frame": 7
+    },
+    {
+      "assetId": "chair_office_se",
+      "direction": "se",
+      "frame": 8
+    },
+    {
+      "assetId": "chair_office_sw",
+      "direction": "sw",
+      "frame": 9
+    },
+    {
+      "assetId": "chair_office_ne",
+      "direction": "ne",
+      "frame": 10
+    },
+    {
+      "assetId": "chair_office_nw",
+      "direction": "nw",
+      "frame": 11
+    },
+    {
+      "assetId": "monitor_on_se",
+      "direction": "se",
+      "frame": 12
+    },
+    {
+      "assetId": "monitor_on_sw",
+      "direction": "sw",
+      "frame": 13
+    },
+    {
+      "assetId": "monitor_on_ne",
+      "direction": "ne",
+      "frame": 14
+    },
+    {
+      "assetId": "monitor_on_nw",
+      "direction": "nw",
+      "frame": 15
+    },
+    {
+      "assetId": "monitor_off_se",
+      "direction": "se",
+      "frame": 16
+    },
+    {
+      "assetId": "monitor_off_sw",
+      "direction": "sw",
+      "frame": 17
+    },
+    {
+      "assetId": "monitor_off_ne",
+      "direction": "ne",
+      "frame": 18
+    },
+    {
+      "assetId": "monitor_off_nw",
+      "direction": "nw",
+      "frame": 19
+    },
+    {
+      "assetId": "keyboard_se",
+      "direction": "se",
+      "frame": 20
+    },
+    {
+      "assetId": "keyboard_sw",
+      "direction": "sw",
+      "frame": 21
+    },
+    {
+      "assetId": "keyboard_ne",
+      "direction": "ne",
+      "frame": 22
+    },
+    {
+      "assetId": "keyboard_nw",
+      "direction": "nw",
+      "frame": 23
+    }
+  ]
+}

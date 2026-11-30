@@ -1,0 +1,132 @@
+import Phaser from 'phaser';
+import { getCharacterController, type CharacterSprite } from '../characters/CharacterFactory';
+import type { CharacterDirection } from '../characters/CharacterTypes';
+import { gridToWorld, worldToGrid } from './OfficeCoordinates';
+import { OfficeCollisionManager } from './OfficeCollisionManager';
+import { OfficeInteractionManager } from './OfficeInteractionManager';
+import type { OfficeGridPoint, OfficeMapData, OfficePoint } from './OfficeTypes';
+import { conversationCandidates, conversationDirection } from './OfficeConversationGeometry';
+
+export type ConversationState='Moving to conversation'|'Talking'|'Conversation cancelled'|'Idle';
+type StatusReporter=(state:ConversationState,detail?:string)=>void;
+
+export interface ConversationDebugState {
+  active:boolean;
+  player:OfficePoint;
+  target:OfficePoint;
+  destination:OfficePoint;
+  playerFacing:CharacterDirection;
+  targetFacing:CharacterDirection;
+  reservedCells:Array<OfficeGridPoint>;
+  detail:string;
+}
+
+export class OfficeConversationManager {
+  private busy=false;
+  private sequence=1;
+  private debug?:ConversationDebugState;
+
+  constructor(
+    private readonly scene:Phaser.Scene,
+    private readonly map:OfficeMapData,
+    private readonly collisions:OfficeCollisionManager,
+    private readonly interactions:OfficeInteractionManager,
+    private readonly characters:()=>CharacterSprite[],
+    private readonly onStatus:StatusReporter=()=>undefined
+  ){}
+
+  debugState():ConversationDebugState|undefined{return this.debug;}
+
+  async interact(player:CharacterSprite,target:CharacterSprite):Promise<string>{
+    if(this.busy)return 'Conversation already in progress';
+    if(player===target||!player.active||!target.active)return this.cancel('Invalid conversation target.');
+    this.busy=true;
+    const playerAgent=this.interactions.reservationAgentId(player);
+    const targetAgent=`conversation_target_${target.characterId}_${this.sequence++}`;
+    const targetCell=worldToGrid(this.map,target);
+    let destinationReserved=false;
+    let destroyed=false;
+    const onDestroyed=():void=>{destroyed=true;};
+    player.once(Phaser.GameObjects.Events.DESTROY,onDestroyed);
+    target.once(Phaser.GameObjects.Events.DESTROY,onDestroyed);
+    if(!this.collisions.reserve(targetCell.x,targetCell.y,targetAgent)){
+      this.busy=false;
+      player.off(Phaser.GameObjects.Events.DESTROY,onDestroyed);
+      target.off(Phaser.GameObjects.Events.DESTROY,onDestroyed);
+      return this.cancel(`${target.characterId} is not at a reservable conversation position.`);
+    }
+    try{
+      const occupied=this.occupiedCells(player);
+      const start=worldToGrid(this.map,player);
+      const candidates=conversationCandidates(targetCell,start);
+
+      for(const candidate of candidates){
+        if(destroyed||occupied.has(this.key(candidate))||this.collisions.isBlocked(candidate.x,candidate.y,playerAgent))continue;
+        if(!this.collisions.reserve(candidate.x,candidate.y,playerAgent))continue;
+        destinationReserved=true;
+        const destination=gridToWorld(this.map,candidate);
+        const playerFacing=conversationDirection(candidate,targetCell);
+        const targetFacing=conversationDirection(targetCell,candidate);
+        this.debug={
+          active:true,player:{x:player.x,y:player.y},target:{x:target.x,y:target.y},destination,
+          playerFacing,targetFacing,reservedCells:[targetCell,candidate],detail:`${target.characterId} conversation`
+        };
+        this.onStatus('Moving to conversation',target.characterId);
+        const reached=await this.interactions.moveTo(player,destination.x,destination.y,playerFacing);
+        if(!reached){
+          this.collisions.release(playerAgent);destinationReserved=false;continue;
+        }
+        if(destroyed)return this.cancel('Conversation character was removed.');
+        this.debug={...this.debug,player:{x:player.x,y:player.y}};
+        const playerTalks=playerFacing==='se';
+        const targetTalks=targetFacing==='se';
+        this.playFacing(player,playerFacing,playerTalks);
+        this.playFacing(target,targetFacing,targetTalks);
+        const supported=playerTalks||targetTalks;
+        this.onStatus('Talking',supported?target.characterId:`${target.characterId} · idle-only direction`);
+        const completed=await this.waitForDelay(1600);
+        if(!completed||destroyed)return this.cancel('Conversation was interrupted.');
+        this.playFacing(player,playerFacing,false);
+        this.playFacing(target,targetFacing,false);
+        this.debug={...this.debug,active:false,reservedCells:[]};
+        this.onStatus('Idle','Conversation complete');
+        return 'Idle · Conversation complete';
+      }
+      return this.cancel(`No reachable conversation position near ${target.characterId}.`);
+    } finally {
+      if(destinationReserved)this.collisions.release(playerAgent);
+      this.collisions.release(targetAgent);
+      player.off(Phaser.GameObjects.Events.DESTROY,onDestroyed);
+      target.off(Phaser.GameObjects.Events.DESTROY,onDestroyed);
+      if(this.debug)this.debug={...this.debug,active:false,reservedCells:[]};
+      this.busy=false;
+    }
+  }
+
+  private occupiedCells(player:CharacterSprite):Set<string>{
+    return new Set(this.characters().filter((character)=>character!==player&&character.active).map((character)=>this.key(worldToGrid(this.map,character))));
+  }
+
+  private playFacing(character:CharacterSprite,direction:CharacterDirection,talking:boolean):void{
+    const controller=getCharacterController(character);
+    if(talking&&direction==='se')controller.play('talking',true);
+    else{
+      controller.play(direction==='sw'||direction==='nw'?'idle_sw':'idle_se',true);
+      controller.facing=direction;
+    }
+    character.setDepth(character.y+1);
+  }
+
+  private waitForDelay(duration:number):Promise<boolean>{
+    return new Promise((resolve)=>{
+      let settled=false;
+      const finish=(value:boolean):void=>{if(settled)return;settled=true;this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN,onShutdown);resolve(value);};
+      const onShutdown=():void=>{timer.remove(false);finish(false);};
+      const timer=this.scene.time.delayedCall(duration,()=>finish(true));
+      this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN,onShutdown);
+    });
+  }
+
+  private cancel(detail:string):string{this.onStatus('Conversation cancelled',detail);return `Conversation cancelled · ${detail}`;}
+  private key(point:OfficeGridPoint):string{return `${point.x},${point.y}`;}
+}

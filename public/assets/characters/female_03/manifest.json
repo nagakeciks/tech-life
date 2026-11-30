@@ -1,0 +1,328 @@
+{
+  "characterId": "female_03",
+  "assetFile": "spritesheet.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 10,
+  "totalFrames": 80,
+  "origin": {
+    "x": 0.5,
+    "y": 1
+  },
+  "seatAlignment": {
+    "characterId": "female_03",
+    "sitOffsetX": 0,
+    "sitOffsetY": 0,
+    "typingOffsetX": 0,
+    "typingOffsetY": 0,
+    "validation": "Source frames share a measured 60 px ground baseline; zero runtime correction required."
+  },
+  "appearance": {
+    "presentation": "female",
+    "hairstyle": "shoulder-length brown free hair",
+    "top": "pink office blouse",
+    "bottom": "charcoal trousers",
+    "skinTone": "medium warm",
+    "accessories": [
+      "employee ID lanyard"
+    ],
+    "shoes": "dark office shoes"
+  },
+  "animations": [
+    {
+      "key": "walk_se",
+      "startFrame": 0,
+      "endFrame": 7,
+      "frameRate": 8,
+      "repeat": -1,
+      "direction": "se",
+      "movementLocked": false
+    },
+    {
+      "key": "walk_sw",
+      "startFrame": 8,
+      "endFrame": 15,
+      "frameRate": 8,
+      "repeat": -1,
+      "direction": "sw",
+      "movementLocked": false
+    },
+    {
+      "key": "walk_ne",
+      "startFrame": 16,
+      "endFrame": 23,
+      "frameRate": 8,
+      "repeat": -1,
+      "direction": "ne",
+      "movementLocked": false
+    },
+    {
+      "key": "walk_nw",
+      "startFrame": 24,
+      "endFrame": 31,
+      "frameRate": 8,
+      "repeat": -1,
+      "direction": "nw",
+      "movementLocked": false
+    },
+    {
+      "key": "idle_se",
+      "startFrame": 32,
+      "endFrame": 39,
+      "frameRate": 3,
+      "repeat": -1,
+      "direction": "se",
+      "movementLocked": true
+    },
+    {
+      "key": "idle_sw",
+      "startFrame": 40,
+      "endFrame": 47,
+      "frameRate": 3,
+      "repeat": -1,
+      "direction": "sw",
+      "movementLocked": true
+    },
+    {
+      "key": "sit_down",
+      "startFrame": 48,
+      "endFrame": 55,
+      "frameRate": 8,
+      "repeat": 0,
+      "direction": "se",
+      "movementLocked": true
+    },
+    {
+      "key": "typing",
+      "startFrame": 56,
+      "endFrame": 63,
+      "frameRate": 6,
+      "repeat": -1,
+      "direction": "se",
+      "movementLocked": true
+    },
+    {
+      "key": "talking",
+      "startFrame": 64,
+      "endFrame": 71,
+      "frameRate": 6,
+      "repeat": -1,
+      "direction": "se",
+      "movementLocked": true
+    },
+    {
+      "key": "drink_coffee",
+      "startFrame": 72,
+      "endFrame": 79,
+      "frameRate": 6,
+      "repeat": 0,
+      "direction": "se",
+      "movementLocked": true
+    }
+  ],
+  "source": {
+    "kind": "OpenAI built-in image generation",
+    "sourceFile": "tools/source-art/female_03.png",
+    "sourceDimensions": {
+      "width": 1122,
+      "height": 1402
+    },
+    "detectedGridCrop": {
+      "x": 1,
+      "y": 1,
+      "width": 1120,
+      "height": 1400,
+      "cellSize": 140
+    },
+    "processing": "row-level connected-component frame isolation, alpha threshold, fringe cleanup, nearest-neighbor scaling, ground-anchor normalization",
+    "synthesizedRows": [
+      {
+        "row": 0,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 1,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 2,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 3,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 4,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 5,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 6,
+        "insertedColumn": 7,
+        "duplicatedSourceColumn": 6,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 7,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 8,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      },
+      {
+        "row": 9,
+        "insertedColumn": 4,
+        "duplicatedSourceColumn": 3,
+        "reason": "Image-generation source contained seven complete poses; inserted a documented held frame."
+      }
+    ]
+  },
+  "repair": {
+    "kind": "targeted_seated_pose_repair",
+    "correctedFrames": {
+      "start": 48,
+      "end": 63
+    },
+    "preservedFrames": [
+      {
+        "start": 0,
+        "end": 47
+      },
+      {
+        "start": 64,
+        "end": 79
+      }
+    ],
+    "sourceFile": "seated-source-v1.png",
+    "detectedSourceGrid": {
+      "x": 10,
+      "y": 0,
+      "width": 1244,
+      "height": 1244,
+      "cellSize": 311
+    },
+    "originalSha256": "53176c644a341002a9ac00601b1fd33ef4d7f905f20430111759f2a07b3eaf47",
+    "candidateSha256": "ce13aaa1eab8045e377bd22389a9ccacdbb43997bda19acb605c7cbc0a8a4057",
+    "scale": 0.19925,
+    "baseline": 60,
+    "generatedAt": "2026-11-16T16:53:13.192Z",
+    "visualReview": {
+      "status": "approved",
+      "notes": [
+        "Hips remain elevated at office-chair height.",
+        "Thighs extend forward with bent knees and downward lower legs.",
+        "Typing preserves the same seat anchor and upright torso.",
+        "Chair, desk, monitor, and keyboard remain separate runtime objects.",
+        "Reverse sit_down reviewed as the temporary stand-up transition."
+      ]
+    },
+    "activatedAt": "2026-11-16T16:58:45.922Z",
+    "validationReport": "asset-candidates/character-repair/female_03/validation-report.json"
+  },
+  "standingActionRepair": {
+    "kind": "selective_standing_action_repair",
+    "authorizedRows": [
+      8,
+      9
+    ],
+    "correctedFrames": [
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79
+    ],
+    "sourceFile": "standing-actions-source-v1.png",
+    "detectedSourceGrid": {
+      "x": 14,
+      "y": 0,
+      "width": 1240,
+      "height": 1240,
+      "cellSize": 310
+    },
+    "originalSha256": "ce13aaa1eab8045e377bd22389a9ccacdbb43997bda19acb605c7cbc0a8a4057",
+    "candidateSha256": "696c0f0fafa5d4b4e2660f561fe521f5c8bf8ad62e32c441ad19721f871f8087",
+    "scale": 0.21525,
+    "baseline": 60,
+    "generatedAt": "2026-11-17T03:32:23.042Z",
+    "visualReview": {
+      "status": "approved",
+      "notes": [
+        "Talking remains upright with a fixed standing baseline.",
+        "Coffee remains upright through raise, sip, lower, and return.",
+        "Character identity, clothing, hair or hijab, lanyard, palette, and proportions are preserved."
+      ]
+    },
+    "activatedAt": "2026-11-17T03:38:11.820Z",
+    "validationReport": "asset-candidates/animation-consistency/female_03/validation-report.json"
+  },
+  "animationAudit": {
+    "reviewedAt": "2026-11-17T03:38:11.820Z",
+    "status": "PASS",
+    "animations": {
+      "walk_se": "PASS",
+      "walk_sw": "PASS",
+      "walk_ne": "PASS",
+      "walk_nw": "PASS",
+      "idle_se": "PASS",
+      "idle_sw": "PASS",
+      "sit_down": "PASS",
+      "typing": "PASS",
+      "talking": "PASS",
+      "drink_coffee": "PASS"
+    },
+    "correctedAnimations": [
+      "talking",
+      "drink_coffee"
+    ],
+    "preservedAnimations": [
+      "walk_se",
+      "walk_sw",
+      "walk_ne",
+      "walk_nw",
+      "idle_se",
+      "idle_sw",
+      "sit_down",
+      "typing"
+    ]
+  },
+  "qa": {
+    "status": "approved",
+    "reviewedAt": "2026-11-16T16:58:45.922Z",
+    "reviewMethod": "Automated frame-preservation checks plus visual review in the Phaser chair/desk comparison scene.",
+    "reviewRequired": []
+  }
+}

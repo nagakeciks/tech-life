@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-11-18T01:22:03.281Z",
+  "visualReviewedAt": "2026-11-30T03:11:00.000Z",
+  "visualReviewScope": "Tech Life WFH walking, idle, sitting, typing, coffee, standing recovery, and furniture layering",
+  "totals": {
+    "characters": 10,
+    "frames": 800,
+    "passed": 5,
+    "passedWithWarnings": 5,
+    "failed": 0,
+    "needsVisualReview": 0
+  },
+  "characters": [
+    {
+      "characterId": "male_01",
+      "status": "pass",
+      "failureCount": 0,
+      "warningCount": 0,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "male_02",
+      "status": "pass_with_warnings",
+      "failureCount": 0,
+      "warningCount": 3,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "male_03",
+      "status": "pass",
+      "failureCount": 0,
+      "warningCount": 0,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "male_04",
+      "status": "pass",
+      "failureCount": 0,
+      "warningCount": 0,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "male_05",
+      "status": "pass_with_warnings",
+      "failureCount": 0,
+      "warningCount": 4,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "female_01",
+      "status": "pass",
+      "failureCount": 0,
+      "warningCount": 0,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "female_02",
+      "status": "pass",
+      "failureCount": 0,
+      "warningCount": 0,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "female_03",
+      "status": "pass_with_warnings",
+      "failureCount": 0,
+      "warningCount": 3,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "female_04",
+      "status": "pass_with_warnings",
+      "failureCount": 0,
+      "warningCount": 3,
+      "needsVisualReview": false
+    },
+    {
+      "characterId": "female_05",
+      "status": "pass_with_warnings",
+      "failureCount": 0,
+      "warningCount": 3,
+      "needsVisualReview": false
+    }
+  ]
+}
