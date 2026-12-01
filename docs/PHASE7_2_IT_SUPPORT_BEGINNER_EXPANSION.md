@@ -135,7 +135,11 @@ Known non-blocking output:
 - The validator reports the existing 20 compatibility warnings for ten legacy .NET Beginner scenarios missing `scenarioType` and `completionAssessment`.
 - Vite reports the existing large JavaScript chunk warning (`1,415.54 kB`, `373.17 kB` gzip). Phase 7.2 does not add client scenario graphs; `verify:client-boundary` passes.
 
-Remaining exact actions:
+## Git completion
 
-1. Inspect the final diff and staged files for secrets, generated files and local D1 databases.
-2. Commit as `feat: expand IT Support beginner scenarios to 40` and push `feature/it-support-beginner-expansion`.
+- Final staged diff inspection — PASS.
+- Secret-pattern scan — PASS; no credentials or private keys found.
+- Generated output and local D1 exclusion — PASS; no `dist`, `.wrangler`, SQLite or database files were staged.
+- Repository-local identity — `nagakeciks <nagakeciks@gmail.com>` for both author and committer.
+- Implementation commit — `ca9d738` (`feat: expand IT Support beginner scenarios to 40`).
+- Remote branch — `origin/feature/it-support-beginner-expansion`.
