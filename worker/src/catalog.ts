@@ -2,6 +2,7 @@ import beginnerPack1 from '../../Work_Scenarios/tech_life_dotnet_work_scenarios_
 import beginnerPack2 from '../../Work_Scenarios/tech_life_dotnet_work_scenarios_beginner_011_040.json';
 import intermediatePack from '../../Work_Scenarios/tech_life_dotnet_work_scenarios_intermediate_001_040.json';
 import itSupportBeginnerPack from '../../Work_Scenarios/tech_life_it_support_work_scenarios_beginner_001_010.json';
+import itSupportBeginnerExpansionPack from '../../Work_Scenarios/tech_life_it_support_work_scenarios_beginner_011_040.json';
 import type { SafeAssignment, ScenarioCareerTrack, ScenarioDefinition, ScenarioNode, ScenarioState } from './types';
 
 const SUPPORTED_NODE_TYPES = new Set([
@@ -36,7 +37,13 @@ interface TrustedScenarioPack {
   scenarios: unknown[];
 }
 
-const scenarioPacks: TrustedScenarioPack[] = [beginnerPack1, beginnerPack2, intermediatePack, itSupportBeginnerPack];
+const scenarioPacks: TrustedScenarioPack[] = [
+  beginnerPack1,
+  beginnerPack2,
+  intermediatePack,
+  itSupportBeginnerPack,
+  itSupportBeginnerExpansionPack,
+];
 const definitions = scenarioPacks.flatMap((pack) => {
   if (pack.career !== 'dotnet-developer' && pack.career !== 'it-support') {
     throw new Error(`Invalid trusted scenario pack career ${pack.career}.`);

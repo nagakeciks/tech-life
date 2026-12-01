@@ -9,7 +9,7 @@ import { handleRequest } from '../src/index';
 import { InMemoryInterviewStore } from '../src/interviews/store';
 import { InMemoryCareerRewardStore } from '../src/progression/store';
 import { InMemoryScenarioSessionStore } from '../src/store';
-import { listScenarioMetadata } from '../src/catalog';
+import { getScenario, listScenarioMetadata } from '../src/catalog';
 
 const OWNER = 'finance-owner-000000001';
 const OTHER = 'finance-owner-000000002';
@@ -149,11 +149,11 @@ describe('salary, payday, and expenses', () => {
     expect(continued.daySummary).toMatchObject({ classification: 'continued_assignment', accruedSalarySen: 0 });
   });
 
-  it('classifies one completed IT Support ticket as paid work exactly once without fabricating XP', async () => {
+  it.each(['IT-WORK-B-001', 'IT-WORK-B-040'])('classifies completed IT Support ticket %s as paid work exactly once without fabricating XP', async (scenarioId) => {
     const context = await fixture();
     const activeEmployment = (await context.careers.getCurrentEmployment(OWNER))!;
     await context.sessions.create({
-      id: 'support-completed-session', ownerSessionId: OWNER, scenarioId: 'IT-WORK-B-001', source: 'career',
+      id: 'support-completed-session', ownerSessionId: OWNER, scenarioId, source: 'career',
       employmentId: activeEmployment.id, schemaVersion: 1, status: 'completed', currentNodeId: 'resolve', state: {},
       revealedEvidence: [], history: [], totalScore: 40, totalTimeMinutes: 20, stressChange: -2, reputationChange: 3,
       completion: { outcomeId: 'success', outcomeType: 'success', outcomeDescription: 'Resolved', tierId: 'excellent',
@@ -162,8 +162,8 @@ describe('salary, payday, and expenses', () => {
     });
     await context.assignments.create({
       id: 'support-completed-assignment', ownerSessionId: OWNER, employmentId: activeEmployment.id,
-      companyId: activeEmployment.companyId, scenarioId: 'IT-WORK-B-001', careerTrack: 'it-support',
-      difficulty: 'beginner', category: 'Hardware & Peripherals', status: 'completed', sequence: 0,
+      companyId: activeEmployment.companyId, scenarioId, careerTrack: 'it-support',
+      difficulty: 'beginner', category: getScenario(scenarioId)!.category, status: 'completed', sequence: 0,
       scenarioSessionId: 'support-completed-session', offeredAt: '2026-11-21T00:00:00.000Z',
       acceptedAt: '2026-11-21T00:00:00.000Z', startedAt: '2026-11-21T00:00:00.000Z',
       completedAt: '2026-11-21T00:00:00.000Z', updatedAt: '2026-11-21T00:00:00.000Z',

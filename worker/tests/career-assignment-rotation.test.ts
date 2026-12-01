@@ -93,14 +93,14 @@ describe('server-authoritative career assignment rotation', () => {
     expect((await (await fixture(false)).service.currentOrDeliver(OWNER))).toMatchObject({ state: 'unavailable' });
     expect((await (await fixture(true, 'it-support')).service.currentOrDeliver(OWNER))).toMatchObject({
       state: 'offered', assignment: { careerTrack: 'it-support', difficulty: 'beginner' },
-      progress: { careerTrack: 'it-support', beginner: { total: 10 }, intermediate: { total: 0, available: false, unlocked: false } },
+      progress: { careerTrack: 'it-support', beginner: { total: 40 }, intermediate: { total: 0, available: false, unlocked: false } },
     });
   });
 
-  it('delivers all ten IT Support tickets once, never invents Intermediate work, and reports exhaustion', async () => {
+  it('delivers all forty IT Support tickets once, never invents Intermediate work, and reports exhaustion', async () => {
     const context = await fixture(true, 'it-support');
     const seen = new Set<string>();
-    for (let index = 0; index < 10; index += 1) {
+    for (let index = 0; index < 40; index += 1) {
       const delivery = await context.service.currentOrDeliver(OWNER);
       expect(delivery).toMatchObject({ state: 'offered', assignment: { careerTrack: 'it-support', difficulty: 'beginner' } });
       expect(seen.has(delivery.assignment!.id)).toBe(false);
@@ -109,9 +109,23 @@ describe('server-authoritative career assignment rotation', () => {
     }
     expect(seen).toEqual(new Set(listScenarioMetadata().filter((item) => item.careerTrack === 'it-support').map((item) => item.id)));
     expect(await context.service.currentOrDeliver(OWNER)).toMatchObject({
-      state: 'exhausted', progress: { beginner: { completed: 10, total: 10, remaining: 0 },
+      state: 'exhausted', progress: { beginner: { completed: 40, total: 40, remaining: 0 },
         intermediate: { total: 0, available: false, unlocked: false }, remainingEligibleAssignments: 0 },
     });
+  });
+
+  it('preserves consumed 001-010 IT Support history and delivers only expansion content next', async () => {
+    const context = await fixture(true, 'it-support');
+    for (let index = 1; index <= 10; index += 1) {
+      const scenarioId = `IT-WORK-B-${String(index).padStart(3, '0')}`;
+      await context.sessions.create(completedSession(scenarioId, index, { employmentId: 'employment-support' }));
+    }
+    const delivery = await context.service.currentOrDeliver(OWNER);
+    expect(delivery).toMatchObject({
+      state: 'offered', assignment: { careerTrack: 'it-support', difficulty: 'beginner' },
+      progress: { beginner: { completed: 10, total: 40, remaining: 29 }, intermediate: { total: 0, available: false } },
+    });
+    expect(Number(delivery.assignment!.id.slice(-3))).toBeGreaterThanOrEqual(11);
   });
 
   it('delivers one stable current assignment under repeated and concurrent requests', async () => {
@@ -249,10 +263,10 @@ describe('server-authoritative career assignment rotation', () => {
 
   it('maps every registered category to an explicit skill and preserves track-specific counts', () => {
     const metadata = listScenarioMetadata();
-    expect(metadata.filter((item) => item.difficulty === 'beginner')).toHaveLength(50);
+    expect(metadata.filter((item) => item.difficulty === 'beginner')).toHaveLength(80);
     expect(metadata.filter((item) => item.difficulty === 'intermediate')).toHaveLength(40);
     expect(metadata.filter((item) => item.careerTrack === 'dotnet-developer')).toHaveLength(80);
-    expect(metadata.filter((item) => item.careerTrack === 'it-support')).toHaveLength(10);
+    expect(metadata.filter((item) => item.careerTrack === 'it-support')).toHaveLength(40);
     expect(metadata.every((item) => skillForScenarioCategory(item.category))).toBe(true);
   });
 });

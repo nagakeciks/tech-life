@@ -140,6 +140,29 @@ describe('authoritative reward processing', () => {
     });
   });
 
+  it('maps representative Phase 7.2 scenarios across all ten categories without creating new skills', async () => {
+    const context = await fixture('it-support');
+    const expansionByCategory = [
+      'IT-WORK-B-011', 'IT-WORK-B-014', 'IT-WORK-B-017', 'IT-WORK-B-020', 'IT-WORK-B-023',
+      'IT-WORK-B-026', 'IT-WORK-B-029', 'IT-WORK-B-032', 'IT-WORK-B-035', 'IT-WORK-B-038',
+    ];
+    for (const scenarioId of expansionByCategory) {
+      const session = await addCompleted(context, scenarioId, 'excellent');
+      expect(await context.progression.processCompletedSession(OWNER, session.id)).toMatchObject({ careerXp: 100, skillXp: 60 });
+    }
+    const dashboard = await context.progression.dashboard(OWNER);
+    expect(dashboard).toMatchObject({ totalXp: 1000, completedAssignments: 10 });
+    expect(Object.fromEntries(dashboard.skills.map((skill) => [skill.id, skill.xp]))).toMatchObject({
+      'hardware-endpoints': 120,
+      'operating-systems-troubleshooting': 60,
+      networking: 60,
+      'identity-access': 60,
+      'microsoft-365-collaboration': 60,
+      'security-incident-response': 60,
+      'it-operations-automation': 180,
+    });
+  });
+
   it('applies one reward exactly once across duplicate, concurrent, reopen, and replay requests', async () => {
     const context = await fixture();
     const session = await addCompleted(context, 'NET-WORK-B-001', 'efficient');
@@ -167,6 +190,21 @@ describe('authoritative reward processing', () => {
     expect(await context.progression.processCompletedSession(OWNER, replay.id)).toBeUndefined();
     const lab = await addCompleted(context, 'IT-WORK-B-002', 'excellent', context.currentEmployment.id, 'development');
     expect(await context.progression.processCompletedSession(OWNER, lab.id)).toBeUndefined();
+    expect(await context.rewards.list(OWNER)).toHaveLength(1);
+  });
+
+  it('keeps a Phase 7.2 completion exactly-once across concurrent processing and reopen', async () => {
+    const context = await fixture('it-support');
+    const session = await addCompleted(context, 'IT-WORK-B-040', 'excellent');
+    const [first, second] = await Promise.all([
+      context.progression.processCompletedSession(OWNER, session.id),
+      context.progression.processCompletedSession(OWNER, session.id),
+    ]);
+    expect(first).toMatchObject({ skillId: 'it-operations-automation', careerXp: 100, skillXp: 60 });
+    expect(second?.id).toBe(first?.id);
+    const reopened = await context.progression.enrich(OWNER, await import('../src/engine')
+      .then(({ toSafeView }) => toSafeView(getScenario(session.scenarioId)!, session)));
+    expect(reopened.completion?.careerReward?.id).toBe(first?.id);
     expect(await context.rewards.list(OWNER)).toHaveLength(1);
   });
 

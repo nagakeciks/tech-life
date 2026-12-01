@@ -67,17 +67,29 @@ function explore(scenario: ScenarioDefinition): ExploredPath[] {
 describe('trusted scenario registry and exhaustive state-aware execution', () => {
   const metadata = listScenarioMetadata();
 
-  it('registers exactly 90 unique safe assignments with trusted career ownership', () => {
-    expect(metadata).toHaveLength(90);
-    expect(new Set(metadata.map((item) => item.id)).size).toBe(90);
-    expect(metadata.filter((item) => item.difficulty === 'beginner')).toHaveLength(50);
+  it('registers exactly 120 unique safe assignments with trusted career ownership', () => {
+    expect(metadata).toHaveLength(120);
+    expect(new Set(metadata.map((item) => item.id)).size).toBe(120);
+    expect(metadata.filter((item) => item.difficulty === 'beginner')).toHaveLength(80);
     expect(metadata.filter((item) => item.difficulty === 'intermediate')).toHaveLength(40);
     expect(metadata.filter((item) => item.careerTrack === 'dotnet-developer')).toHaveLength(80);
-    expect(metadata.filter((item) => item.careerTrack === 'it-support')).toHaveLength(10);
+    expect(metadata.filter((item) => item.careerTrack === 'it-support')).toHaveLength(40);
     expect(metadata.every((item) => item.availabilityStatus === 'available')).toBe(true);
     for (const hidden of ['nodes', 'outcomes', 'rootCause', 'technicalExplanation', 'completionAssessment', 'score']) {
       expect(metadata.every((item) => !Object.prototype.hasOwnProperty.call(item, hidden))).toBe(true);
     }
+  });
+
+  it('registers the Phase 7.2 pack as 30 Beginner IT Support assignments across all ten categories', () => {
+    const expansion = metadata.filter((item) => /^IT-WORK-B-0(?:1[1-9]|2[0-9]|3[0-9]|40)$/.test(item.id));
+    expect(expansion).toHaveLength(30);
+    expect(expansion.every((item) => item.careerTrack === 'it-support' && item.difficulty === 'beginner')).toBe(true);
+    const categoryCounts = expansion.reduce<Record<string, number>>((counts, item) => {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+      return counts;
+    }, {});
+    expect(Object.keys(categoryCounts)).toHaveLength(10);
+    expect(Object.values(categoryCounts).every((count) => count === 3)).toBe(true);
   });
 
   for (const assignment of metadata) {
@@ -109,7 +121,7 @@ describe('trusted scenario registry and exhaustive state-aware execution', () =>
     });
   }
 
-  it('starts, persists, resumes, and completes all 90 scenarios as independent attempts', async () => {
+  it('starts, persists, resumes, and completes all 120 scenarios as independent attempts', async () => {
     const store = new InMemoryScenarioSessionStore();
     let sessionNumber = 0;
     const service = new ScenarioApiService(
@@ -143,7 +155,7 @@ describe('trusted scenario registry and exhaustive state-aware execution', () =>
     }
 
     const sessions = await service.sessions(owner);
-    expect(sessions).toHaveLength(90);
+    expect(sessions).toHaveLength(120);
     expect(new Set(sessions.map((session) => session.assignment.id))).toEqual(new Set(metadata.map((item) => item.id)));
-  });
+  }, 20_000);
 });
