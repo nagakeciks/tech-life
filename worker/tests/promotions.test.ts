@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { InMemoryCareerAssignmentStore } from '../src/assignments/store';
 import { InMemoryCareerStore } from '../src/careers/store';
 import type { EmploymentRecord } from '../src/careers/types';
+import { listScenarioMetadata } from '../src/catalog';
 import { FinanceService } from '../src/finance/service';
 import { InMemoryFinanceStore } from '../src/finance/store';
 import { handleRequest } from '../src/index';
@@ -227,6 +228,14 @@ describe('promotion decisions and prospective salary', () => {
     const rewards = new InMemoryCareerRewardStore();
     const financeStore = new InMemoryFinanceStore();
     await careers.createEmployment(employment('support-employment', OWNER, 'active', 'it-support'));
+    for (const [index, scenario] of listScenarioMetadata().filter((item) => item.careerTrack === 'it-support').entries()) {
+      await assignments.create({
+        id: `support-exhausted-${index}`, ownerSessionId: OWNER, employmentId: 'support-employment',
+        companyId: 'northstar-it-services', scenarioId: scenario.id, careerTrack: 'it-support',
+        difficulty: 'beginner', category: scenario.category, status: 'completed', sequence: index,
+        offeredAt: '2026-11-29T00:00:00.000Z', completedAt: '2026-11-29T00:00:00.000Z', updatedAt: '2026-11-29T00:00:00.000Z',
+      });
+    }
     const lookup: SalaryChangeLookup = { listSalaryChanges: async () => [{
       id: 'salary-change-1', ownerSessionId: OWNER, employmentId: 'support-employment', promotionId: 'promotion-1',
       previousSalarySen: 280_000, newSalarySen: 350_000, acceptedDayIndex: 16, acceptedGameDate: 'Year 1, Month 1, Day 17 (Wednesday)',

@@ -30,6 +30,7 @@ export interface AssignmentSummary {
   title: string;
   category: string;
   difficulty?: AssignmentDifficulty;
+  careerTrack?: 'dotnet-developer' | 'it-support';
   companyName?: string;
   status: 'accepted' | 'ready' | 'in_progress' | 'completed';
   developmentBypass?: boolean;

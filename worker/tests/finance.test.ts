@@ -9,6 +9,7 @@ import { handleRequest } from '../src/index';
 import { InMemoryInterviewStore } from '../src/interviews/store';
 import { InMemoryCareerRewardStore } from '../src/progression/store';
 import { InMemoryScenarioSessionStore } from '../src/store';
+import { listScenarioMetadata } from '../src/catalog';
 
 const OWNER = 'finance-owner-000000001';
 const OTHER = 'finance-owner-000000002';
@@ -44,6 +45,20 @@ async function advance(service: FinanceService, count: number, startVersion = 1)
     result = await service.advance(OWNER, { expectedVersion: startVersion + index, requestId: `advance-request-${startVersion + index}` });
   }
   return result!;
+}
+
+async function exhaustAvailableTrack(context: Awaited<ReturnType<typeof fixture>>, trackId: 'dotnet-developer' | 'it-support') {
+  const activeEmployment = (await context.careers.getCurrentEmployment(OWNER))!;
+  const scenarios = listScenarioMetadata().filter((item) => item.careerTrack === trackId);
+  for (const [index, scenario] of scenarios.entries()) {
+    expect(await context.assignments.create({
+      id: `exhausted-${trackId}-${index}`, ownerSessionId: OWNER, employmentId: activeEmployment.id,
+      companyId: activeEmployment.companyId, scenarioId: scenario.id, careerTrack: scenario.careerTrack,
+      difficulty: scenario.difficulty as 'beginner' | 'intermediate', category: scenario.category,
+      status: 'completed', sequence: index, offeredAt: '2026-11-21T00:00:00.000Z',
+      completedAt: '2026-11-21T00:00:00.000Z', updatedAt: '2026-11-21T00:00:00.000Z',
+    })).toBe('created');
+  }
 }
 
 describe('Phase 6.2 fictional calendar', () => {
@@ -91,8 +106,9 @@ describe('salary, payday, and expenses', () => {
     expect(salaryForWorkday(320_003, 4)).toBe(16_000);
   });
 
-  it('pays a full IT Support month exactly once and applies month-end expenses without negative cash', async () => {
+  it('pays a full exhausted-content IT Support month exactly once and applies month-end expenses without negative cash', async () => {
     const context = await fixture();
+    await exhaustAvailableTrack(context, 'it-support');
     const payday = await advance(context.service, 26);
     expect(payday.daySummary).toMatchObject({ day: 26, classification: 'no_assignment_available', paidEligible: true });
     expect(payday.payrolls).toHaveLength(1);
@@ -113,6 +129,7 @@ describe('salary, payday, and expenses', () => {
     expect(overview).toMatchObject({ balanceSen: 0, outstandingExpensesSen: 120_000, lifetimeIncomeSen: 0 });
     expect((await context.financeStore.listDays(OWNER)).filter((item) => item.classification === 'unemployed')).toHaveLength(20);
     await context.careers.createEmployment(employment());
+    await exhaustAvailableTrack(context, 'it-support');
     await advance(context.service, 28, 29);
     overview = await context.service.overview(OWNER);
     expect(overview).toMatchObject({ balanceSen: 40_000, outstandingExpensesSen: 0, lifetimeIncomeSen: 280_000, lifetimeExpensesPaidSen: 240_000 });
@@ -132,10 +149,39 @@ describe('salary, payday, and expenses', () => {
     expect(continued.daySummary).toMatchObject({ classification: 'continued_assignment', accruedSalarySen: 0 });
   });
 
+  it('classifies one completed IT Support ticket as paid work exactly once without fabricating XP', async () => {
+    const context = await fixture();
+    const activeEmployment = (await context.careers.getCurrentEmployment(OWNER))!;
+    await context.sessions.create({
+      id: 'support-completed-session', ownerSessionId: OWNER, scenarioId: 'IT-WORK-B-001', source: 'career',
+      employmentId: activeEmployment.id, schemaVersion: 1, status: 'completed', currentNodeId: 'resolve', state: {},
+      revealedEvidence: [], history: [], totalScore: 40, totalTimeMinutes: 20, stressChange: -2, reputationChange: 3,
+      completion: { outcomeId: 'success', outcomeType: 'success', outcomeDescription: 'Resolved', tierId: 'excellent',
+        tierDescription: 'Excellent', rewards: {}, rootCause: 'Synthetic isolated finance fixture', technicalExplanation: 'Synthetic isolated finance fixture' },
+      version: 6, createdAt: '2026-11-21T00:00:00.000Z', updatedAt: '2026-11-21T00:00:00.000Z', expiresAt: '2027-11-21T00:00:00.000Z',
+    });
+    await context.assignments.create({
+      id: 'support-completed-assignment', ownerSessionId: OWNER, employmentId: activeEmployment.id,
+      companyId: activeEmployment.companyId, scenarioId: 'IT-WORK-B-001', careerTrack: 'it-support',
+      difficulty: 'beginner', category: 'Hardware & Peripherals', status: 'completed', sequence: 0,
+      scenarioSessionId: 'support-completed-session', offeredAt: '2026-11-21T00:00:00.000Z',
+      acceptedAt: '2026-11-21T00:00:00.000Z', startedAt: '2026-11-21T00:00:00.000Z',
+      completedAt: '2026-11-21T00:00:00.000Z', updatedAt: '2026-11-21T00:00:00.000Z',
+    });
+    const completed = await context.service.advance(OWNER, { expectedVersion: 1, requestId: 'support-completed-workday' });
+    expect(completed.daySummary).toMatchObject({
+      classification: 'completed_assignment', paidEligible: true, accruedSalarySen: 14_000,
+      sourceScenarioSessionId: 'support-completed-session', careerXp: 0,
+    });
+    const next = await context.service.advance(OWNER, { expectedVersion: 2, requestId: 'support-no-duplicate-workday' });
+    expect(next.daySummary).toMatchObject({ classification: 'skipped_workday', paidEligible: false, accruedSalarySen: 0 });
+  });
+
   it('prorates employment that begins mid-month and preserves the configured employer association', async () => {
     const context = await fixture({ employed: false });
     await advance(context.service, 7);
     await context.careers.createEmployment(employment());
+    await exhaustAvailableTrack(context, 'it-support');
     const payday = await advance(context.service, 19, 8);
     expect(payday.payrolls).toHaveLength(1);
     expect(payday.payrolls[0]).toMatchObject({

@@ -67,11 +67,13 @@ function explore(scenario: ScenarioDefinition): ExploredPath[] {
 describe('trusted scenario registry and exhaustive state-aware execution', () => {
   const metadata = listScenarioMetadata();
 
-  it('registers exactly 80 unique safe assignments across both difficulties', () => {
-    expect(metadata).toHaveLength(80);
-    expect(new Set(metadata.map((item) => item.id)).size).toBe(80);
-    expect(metadata.filter((item) => item.difficulty === 'beginner')).toHaveLength(40);
+  it('registers exactly 90 unique safe assignments with trusted career ownership', () => {
+    expect(metadata).toHaveLength(90);
+    expect(new Set(metadata.map((item) => item.id)).size).toBe(90);
+    expect(metadata.filter((item) => item.difficulty === 'beginner')).toHaveLength(50);
     expect(metadata.filter((item) => item.difficulty === 'intermediate')).toHaveLength(40);
+    expect(metadata.filter((item) => item.careerTrack === 'dotnet-developer')).toHaveLength(80);
+    expect(metadata.filter((item) => item.careerTrack === 'it-support')).toHaveLength(10);
     expect(metadata.every((item) => item.availabilityStatus === 'available')).toBe(true);
     for (const hidden of ['nodes', 'outcomes', 'rootCause', 'technicalExplanation', 'completionAssessment', 'score']) {
       expect(metadata.every((item) => !Object.prototype.hasOwnProperty.call(item, hidden))).toBe(true);
@@ -107,7 +109,7 @@ describe('trusted scenario registry and exhaustive state-aware execution', () =>
     });
   }
 
-  it('starts, persists, resumes, and completes all 80 scenarios as independent attempts', async () => {
+  it('starts, persists, resumes, and completes all 90 scenarios as independent attempts', async () => {
     const store = new InMemoryScenarioSessionStore();
     let sessionNumber = 0;
     const service = new ScenarioApiService(
@@ -141,7 +143,7 @@ describe('trusted scenario registry and exhaustive state-aware execution', () =>
     }
 
     const sessions = await service.sessions(owner);
-    expect(sessions).toHaveLength(80);
+    expect(sessions).toHaveLength(90);
     expect(new Set(sessions.map((session) => session.assignment.id))).toEqual(new Set(metadata.map((item) => item.id)));
   });
 });

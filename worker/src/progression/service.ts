@@ -1,7 +1,7 @@
 import { getScenario } from '../catalog';
 import type { CareerStore } from '../careers/types';
 import type { CareerRewardSummary, SafeScenarioView, ScenarioSessionStore } from '../types';
-import { calculateCareerReward, CAREER_REWARD_POLICY_VERSION, overallCareerLevel, skillProgress, TECHNICAL_SKILLS } from './policy';
+import { calculateCareerReward, CAREER_REWARD_POLICY_VERSION, overallCareerLevel, skillIdsForCareerTrack, skillProgress, TECHNICAL_SKILLS } from './policy';
 import type { CareerProgressView, CareerRewardRecord, CareerRewardStore, PerformanceView, TechnicalSkillId } from './types';
 
 function round(value: number): number { return Math.round(value * 10) / 10; }
@@ -64,10 +64,10 @@ export class CareerProgressionService {
     const session = await this.scenarios.get(scenarioSessionId, ownerSessionId);
     if (!session?.completion || session.status !== 'completed' || (session.source ?? 'legacy') !== 'career' || !session.employmentId) return undefined;
     const employment = await this.careers.getEmployment(session.employmentId, ownerSessionId);
-    if (!employment || employment.trackId !== 'dotnet-developer') return undefined;
+    if (!employment) return undefined;
     if (await this.rewards.getByEmploymentScenario(ownerSessionId, employment.id, session.scenarioId)) return undefined;
     const scenario = getScenario(session.scenarioId);
-    if (!scenario) return undefined;
+    if (!scenario || scenario.careerTrack !== employment.trackId) return undefined;
     const calculated = calculateCareerReward(scenario, session);
     const record: CareerRewardRecord = {
       id: this.id(), ownerSessionId, employmentId: employment.id,
@@ -110,6 +110,7 @@ export class CareerProgressionService {
       overallLevel: overallCareerLevel(totalXp),
       completedAssignments: records.length,
       skills: (Object.keys(TECHNICAL_SKILLS) as TechnicalSkillId[]).map((skillId) => skillProgress(skillId, skillTotals[skillId])),
+      careerRelevantSkillIds: [...skillIdsForCareerTrack(current?.trackId)],
       lifetimePerformance: performance(records),
       currentEmploymentPerformance: current
         ? employmentPerformance.find((item) => item.employmentId === current.id)
@@ -117,11 +118,9 @@ export class CareerProgressionService {
       employmentPerformance,
       recentRewards: records.slice(0, 10).map(safeReward),
       rewardPolicyVersion: CAREER_REWARD_POLICY_VERSION,
-      availability: current?.trackId === 'dotnet-developer'
-        ? { rewardableTrack: current.trackId, message: 'Eligible .NET career assignments can earn career and skill XP.' }
-        : current?.trackId === 'it-support'
-          ? { rewardableTrack: current.trackId, message: 'IT Support skill progression will begin when dedicated work scenarios are available.' }
-          : { message: 'Lifetime XP and skills are retained. Accept an eligible .NET role to earn new career rewards.' },
+      availability: current
+        ? { rewardableTrack: current.trackId, message: `Eligible ${current.careerTrack} assignments earn career and technical skill XP.` }
+        : { message: 'Lifetime XP and skills are retained. Accept an eligible role to earn new career rewards.' },
     };
   }
 

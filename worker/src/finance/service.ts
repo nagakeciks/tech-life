@@ -299,8 +299,8 @@ export class FinanceService {
     if (!employment) return 'unemployed';
     if (completed) return 'completed_assignment';
     if (continued) return 'continued_assignment';
-    if (employment.trackId === 'it-support') return 'no_assignment_available';
-    const metadata = listScenarioMetadata().filter((item) => skillForScenarioCategory(item.category));
+    const metadata = listScenarioMetadata().filter((item) => item.careerTrack === employment.trackId
+      && skillForScenarioCategory(item.category));
     const usedIds = new Set([
       ...assignments.filter((item) => item.employmentId === employment.id).map((item) => item.scenarioId),
       ...sessions.filter((item) => item.employmentId === employment.id && (item.source ?? 'legacy') === 'career').map((item) => item.scenarioId),

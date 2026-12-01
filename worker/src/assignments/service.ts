@@ -41,14 +41,19 @@ export class CareerAssignmentService {
 
   async progress(ownerSessionId: string): Promise<WorkDifficultyProgress> {
     const facts = await this.facts(ownerSessionId);
-    const employments = await this.careers.listEmployment(ownerSessionId);
-    const validDotnetEmploymentIds = new Set(employments.filter((employment) => employment.trackId === 'dotnet-developer')
+    const [employments, currentEmployment] = await Promise.all([
+      this.careers.listEmployment(ownerSessionId),
+      this.careers.getCurrentEmployment(ownerSessionId),
+    ]);
+    const careerTrack = currentEmployment?.trackId;
+    const validEmploymentIds = new Set(employments.filter((employment) => employment.trackId === careerTrack)
       .map((employment) => employment.id));
-    const metadata = listScenarioMetadata();
+    const metadata = listScenarioMetadata().filter((item) => item.careerTrack === careerTrack);
+    const scenarioIds = new Set(metadata.map((item) => item.id));
     const careerSessions = facts.sessions.filter((session) => (session.source ?? 'legacy') === 'career'
-      && !!session.employmentId && validDotnetEmploymentIds.has(session.employmentId));
+      && !!session.employmentId && validEmploymentIds.has(session.employmentId) && scenarioIds.has(session.scenarioId));
     const attempted = new Set([
-      ...facts.assignments.map((item) => item.scenarioId),
+      ...facts.assignments.filter((item) => scenarioIds.has(item.scenarioId)).map((item) => item.scenarioId),
       ...careerSessions.map((session) => session.scenarioId),
     ]);
     const successful = new Set(careerSessions.filter((session) => session.status === 'completed'
@@ -59,11 +64,17 @@ export class CareerAssignmentService {
     const intermediateCompleted = [...successful].filter((id) => intermediateIds.has(id)).length;
     const beginnerRemaining = [...beginnerIds].filter((id) => !attempted.has(id)).length;
     const intermediateRemaining = [...intermediateIds].filter((id) => !attempted.has(id)).length;
-    const unlocked = beginnerCompleted >= INTERMEDIATE_UNLOCK_BEGINNER_SUCCESSES;
-    const current = facts.assignments.find((item) => ['offered', 'accepted', 'in_progress'].includes(item.status));
+    const intermediateAvailable = intermediateIds.size > 0;
+    const unlocked = intermediateAvailable && beginnerCompleted >= INTERMEDIATE_UNLOCK_BEGINNER_SUCCESSES;
+    const current = facts.assignments.find((item) => item.employmentId === currentEmployment?.id
+      && ['offered', 'accepted', 'in_progress'].includes(item.status));
     return {
+      careerTrack,
       beginner: { completed: beginnerCompleted, total: beginnerIds.size, remaining: beginnerRemaining },
-      intermediate: { completed: intermediateCompleted, total: intermediateIds.size, remaining: intermediateRemaining, unlocked },
+      intermediate: {
+        completed: intermediateCompleted, total: intermediateIds.size, remaining: intermediateRemaining,
+        unlocked, available: intermediateAvailable,
+      },
       intermediateUnlock: { completed: Math.min(beginnerCompleted, INTERMEDIATE_UNLOCK_BEGINNER_SUCCESSES), required: INTERMEDIATE_UNLOCK_BEGINNER_SUCCESSES, unlocked },
       currentAssignmentDifficulty: current?.difficulty,
       remainingEligibleAssignments: beginnerRemaining + (unlocked ? intermediateRemaining : 0),
@@ -74,8 +85,8 @@ export class CareerAssignmentService {
     const employment = await this.careers.getCurrentEmployment(ownerSessionId);
     const progress = await this.progress(ownerSessionId);
     if (!employment) return { state: 'unavailable', message: 'Normal work assignments require active employment.', progress };
-    if (employment.trackId !== 'dotnet-developer') {
-      return { state: 'unavailable', message: 'Dedicated IT Support work scenarios are not available yet.', progress };
+    if (!listScenarioMetadata().some((item) => item.careerTrack === employment.trackId)) {
+      return { state: 'unavailable', message: 'Dedicated work scenarios are not available for this career track yet.', progress };
     }
     const current = await this.assignments.getCurrent(ownerSessionId);
     if (current?.employmentId === employment.id) return this.delivery(current, progress);
@@ -85,15 +96,22 @@ export class CareerAssignmentService {
     }
 
     const facts = await this.facts(ownerSessionId);
+    const trackScenarioIds = new Set(listScenarioMetadata()
+      .filter((item) => item.careerTrack === employment.trackId).map((item) => item.id));
     const used = new Set([
-      ...facts.assignments.map((item) => item.scenarioId),
-      ...facts.sessions.filter((session) => (session.source ?? 'legacy') === 'career').map((session) => session.scenarioId),
+      ...facts.assignments.filter((item) => trackScenarioIds.has(item.scenarioId)).map((item) => item.scenarioId),
+      ...facts.sessions.filter((session) => (session.source ?? 'legacy') === 'career'
+        && trackScenarioIds.has(session.scenarioId)).map((session) => session.scenarioId),
     ]);
-    const candidates = listScenarioMetadata().filter((item) => !used.has(item.id) && skillForScenarioCategory(item.category));
+    const candidates = listScenarioMetadata().filter((item) => item.careerTrack === employment.trackId
+      && !used.has(item.id) && skillForScenarioCategory(item.category));
     const beginner = candidates.filter((item) => item.difficulty === 'beginner');
     const intermediate = progress.intermediate.unlocked ? candidates.filter((item) => item.difficulty === 'intermediate') : [];
     const sequence = facts.assignments.length;
-    const preferred = progress.intermediate.unlocked ? MIXED_DIFFICULTY_CYCLE[sequence % MIXED_DIFFICULTY_CYCLE.length] : 'beginner';
+    const rotationSequence = facts.assignments.filter((item) => trackScenarioIds.has(item.scenarioId)).length;
+    const preferred = progress.intermediate.unlocked
+      ? MIXED_DIFFICULTY_CYCLE[rotationSequence % MIXED_DIFFICULTY_CYCLE.length]
+      : 'beginner';
     const pool = (preferred === 'intermediate' ? intermediate : beginner).length
       ? (preferred === 'intermediate' ? intermediate : beginner)
       : (preferred === 'intermediate' ? beginner : intermediate);
@@ -105,7 +123,8 @@ export class CareerAssignmentService {
     const timestamp = this.now().toISOString();
     const record: CareerAssignmentRecord = {
       id: this.id(), ownerSessionId, employmentId: employment.id, companyId: employment.companyId,
-      scenarioId: selected.id, difficulty: selected.difficulty as 'beginner' | 'intermediate', category: selected.category,
+      scenarioId: selected.id, careerTrack: selected.careerTrack,
+      difficulty: selected.difficulty as 'beginner' | 'intermediate', category: selected.category,
       status: 'offered', sequence, offeredAt: timestamp, updatedAt: timestamp,
     };
     if (await this.assignments.create(record) === 'created') {
@@ -165,8 +184,11 @@ export class CareerAssignmentService {
 
   private async requireEmployment(ownerSessionId: string, record: CareerAssignmentRecord): Promise<EmploymentRecord> {
     const employment = await this.careers.getCurrentEmployment(ownerSessionId);
-    if (!employment || employment.id !== record.employmentId || employment.trackId !== 'dotnet-developer') {
-      throw new ApiError(403, 'This assignment does not belong to the active .NET employment.', 'ASSIGNMENT_EMPLOYMENT_MISMATCH');
+    const scenario = getScenario(record.scenarioId);
+    if (!employment || employment.id !== record.employmentId || !scenario
+      || scenario.careerTrack !== employment.trackId
+      || (record.careerTrack !== undefined && record.careerTrack !== employment.trackId)) {
+      throw new ApiError(403, 'This assignment does not belong to the active employment and career track.', 'ASSIGNMENT_EMPLOYMENT_MISMATCH');
     }
     return employment;
   }

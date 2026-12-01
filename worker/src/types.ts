@@ -1,4 +1,5 @@
 export type ScenarioState = Record<string, boolean>;
+export type ScenarioCareerTrack = 'dotnet-developer' | 'it-support';
 
 export interface ScenarioChoice {
   id: string;
@@ -43,6 +44,7 @@ export interface CompletionTier {
 
 export interface ScenarioDefinition {
   id: string;
+  careerTrack: ScenarioCareerTrack;
   title: string;
   difficulty: string;
   category: string;
@@ -136,6 +138,7 @@ export interface ScenarioSessionRecord {
 
 export interface SafeAssignment {
   id: string;
+  careerTrack: ScenarioCareerTrack;
   title: string;
   difficulty: string;
   category: string;

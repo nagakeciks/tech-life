@@ -1,4 +1,4 @@
-import type { SafeAssignment, ScenarioSessionRecord } from '../types';
+import type { SafeAssignment, ScenarioCareerTrack, ScenarioSessionRecord } from '../types';
 
 export type CareerAssignmentStatus = 'offered' | 'accepted' | 'in_progress' | 'completed' | 'not_completed' | 'cancelled';
 
@@ -8,6 +8,7 @@ export interface CareerAssignmentRecord {
   employmentId: string;
   companyId: string;
   scenarioId: string;
+  careerTrack?: ScenarioCareerTrack;
   difficulty: 'beginner' | 'intermediate';
   category: string;
   status: CareerAssignmentStatus;
@@ -21,8 +22,9 @@ export interface CareerAssignmentRecord {
 }
 
 export interface WorkDifficultyProgress {
+  careerTrack?: ScenarioCareerTrack;
   beginner: { completed: number; total: number; remaining: number };
-  intermediate: { completed: number; total: number; remaining: number; unlocked: boolean };
+  intermediate: { completed: number; total: number; remaining: number; unlocked: boolean; available: boolean };
   intermediateUnlock: { completed: number; required: number; unlocked: boolean };
   currentAssignmentDifficulty?: 'beginner' | 'intermediate';
   remainingEligibleAssignments: number;

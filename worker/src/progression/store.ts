@@ -35,7 +35,9 @@ export class D1CareerRewardStore implements CareerRewardStore {
       ).run();
       return 'created';
     } catch (error) {
-      if (error instanceof Error && /UNIQUE|constraint/i.test(error.message)) return 'conflict';
+      // Only uniqueness races are idempotent conflicts. CHECK/foreign-key
+      // failures are schema or integrity defects and must remain visible.
+      if (error instanceof Error && /UNIQUE constraint failed/i.test(error.message)) return 'conflict';
       throw error;
     }
   }

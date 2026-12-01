@@ -70,6 +70,17 @@ describe('Phase 6.3.1 isolated WFH assignment acceptance', () => {
     expect(await retry.json()).toMatchObject({ error: { code: 'QA_FIXTURE_NOT_PRISTINE' } });
   });
 
+  it('creates an isolated IT Support WFH fixture with a trusted support ticket', async () => {
+    const context = await fixture();
+    const response = await context.call('/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001', 'POST');
+    expect(response.status).toBe(201);
+    expect((await response.json() as any).data).toMatchObject({
+      fixtureOwnerSessionId: OWNER,
+      profile: { employmentStatus: 'employed', currentEmployment: { trackId: 'it-support' } },
+      assignment: { state: 'offered', assignment: { careerTrack: 'it-support', difficulty: 'beginner' } },
+    });
+  });
+
   it('continues and completes one trusted assignment across WFH-style close, scene switch, and reload boundaries', async () => {
     const context = await fixture();
     const seeded = (await (await context.call('/api/dev/wfh-qa-fixture', 'POST')).json() as any).data;

@@ -42,12 +42,12 @@ function findCompletion(scenario: ScenarioDefinition, tierId: string): ScenarioS
   throw new Error(`No ${tierId} path found for ${scenario.id}`);
 }
 
-async function fixture() {
+async function fixture(trackId: 'dotnet-developer' | 'it-support' = 'dotnet-developer') {
   const scenarios = new InMemoryScenarioSessionStore();
   const interviews = new InMemoryInterviewStore();
   const careers = new InMemoryCareerStore(interviews);
   const rewards = new InMemoryCareerRewardStore();
-  const currentEmployment = employment();
+  const currentEmployment = employment(trackId === 'dotnet-developer' ? 'employment-one' : 'employment-support', OWNER, trackId);
   await careers.createEmployment(currentEmployment);
   let id = 0;
   const progression = new CareerProgressionService(rewards, scenarios, careers,
@@ -108,9 +108,36 @@ describe('authoritative reward processing', () => {
     }
     const dashboard = await context.progression.dashboard(OWNER);
     expect(dashboard.totalXp).toBe(400);
-    expect(dashboard.skills.map((skill) => [skill.id, skill.xp])).toEqual([
+    expect(dashboard.careerRelevantSkillIds).toEqual(['csharp-dotnet', 'aspnet-core', 'database-ef-core', 'devops']);
+    expect(dashboard.skills.filter((skill) => dashboard.careerRelevantSkillIds.includes(skill.id))
+      .map((skill) => [skill.id, skill.xp])).toEqual([
       ['csharp-dotnet', 60], ['aspnet-core', 60], ['database-ef-core', 60], ['devops', 60],
     ]);
+  });
+
+  it('awards all IT Support categories to the seven support skills and keeps .NET skills intact', async () => {
+    const context = await fixture('it-support');
+    const supportScenarios = Array.from({ length: 10 }, (_, index) => `IT-WORK-B-${String(index + 1).padStart(3, '0')}`);
+    for (const scenarioId of supportScenarios) {
+      const session = await addCompleted(context, scenarioId, 'excellent');
+      expect(await context.progression.processCompletedSession(OWNER, session.id)).toMatchObject({ careerXp: 100 });
+    }
+    const dashboard = await context.progression.dashboard(OWNER);
+    expect(dashboard).toMatchObject({ totalXp: 1000, completedAssignments: 10 });
+    expect(dashboard.careerRelevantSkillIds).toEqual([
+      'hardware-endpoints', 'operating-systems-troubleshooting', 'networking', 'identity-access',
+      'microsoft-365-collaboration', 'security-incident-response', 'it-operations-automation',
+    ]);
+    expect(Object.fromEntries(dashboard.skills.map((skill) => [skill.id, skill.xp]))).toMatchObject({
+      'csharp-dotnet': 0,
+      'hardware-endpoints': 120,
+      'operating-systems-troubleshooting': 60,
+      networking: 60,
+      'identity-access': 60,
+      'microsoft-365-collaboration': 60,
+      'security-incident-response': 60,
+      'it-operations-automation': 180,
+    });
   });
 
   it('applies one reward exactly once across duplicate, concurrent, reopen, and replay requests', async () => {
@@ -125,6 +152,22 @@ describe('authoritative reward processing', () => {
     const replay = await addCompleted(context, 'NET-WORK-B-001', 'excellent', context.currentEmployment.id, 'career');
     expect(await context.progression.processCompletedSession(OWNER, replay.id)).toBeUndefined();
     expect((await context.progression.dashboard(OWNER))).toMatchObject({ totalXp: 75, completedAssignments: 1 });
+  });
+
+  it('keeps IT Support rewards exactly-once and excludes Scenario Lab sessions', async () => {
+    const context = await fixture('it-support');
+    const session = await addCompleted(context, 'IT-WORK-B-001', 'excellent');
+    const [first, second] = await Promise.all([
+      context.progression.processCompletedSession(OWNER, session.id),
+      context.progression.processCompletedSession(OWNER, session.id),
+    ]);
+    expect(first).toMatchObject({ skillId: 'hardware-endpoints', careerXp: 100, skillXp: 60, performanceRating: 100 });
+    expect(second?.id).toBe(first?.id);
+    const replay = await addCompleted(context, 'IT-WORK-B-001', 'not_completed');
+    expect(await context.progression.processCompletedSession(OWNER, replay.id)).toBeUndefined();
+    const lab = await addCompleted(context, 'IT-WORK-B-002', 'excellent', context.currentEmployment.id, 'development');
+    expect(await context.progression.processCompletedSession(OWNER, lab.id)).toBeUndefined();
+    expect(await context.rewards.list(OWNER)).toHaveLength(1);
   });
 
   it('excludes Scenario Lab, legacy, unemployed, wrong-track, and cross-owner sessions', async () => {

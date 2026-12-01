@@ -1,6 +1,10 @@
 import type { EmploymentRecord } from '../careers/types';
 
-export type TechnicalSkillId = 'csharp-dotnet' | 'aspnet-core' | 'database-ef-core' | 'devops';
+export type TechnicalSkillId =
+  | 'csharp-dotnet' | 'aspnet-core' | 'database-ef-core' | 'devops'
+  | 'hardware-endpoints' | 'operating-systems-troubleshooting' | 'networking'
+  | 'identity-access' | 'microsoft-365-collaboration' | 'security-incident-response'
+  | 'it-operations-automation';
 
 export interface CareerRewardRecord {
   id: string;
@@ -55,6 +59,7 @@ export interface CareerProgressView {
   overallLevel: number;
   completedAssignments: number;
   skills: TechnicalSkillView[];
+  careerRelevantSkillIds: TechnicalSkillId[];
   lifetimePerformance: PerformanceView;
   currentEmploymentPerformance?: PerformanceView;
   employmentPerformance: PerformanceView[];

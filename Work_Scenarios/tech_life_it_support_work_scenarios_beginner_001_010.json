@@ -1,0 +1,581 @@
+{
+  "schemaVersion": "1.0",
+  "contentType": "work_scenarios",
+  "career": "it-support",
+  "batch": { "difficulty": "beginner", "start": 1, "end": 10 },
+  "scenarioEngine": {
+    "stateChanges": "Server applies only explicitly listed stateChanges on the selected action; unspecified state stays unchanged. Investigation does not imply remediation, and remediation does not imply verification.",
+    "terminalResolution": "A resolve outcome node evaluates firstMatchingRequiredState in priority order; an empty requiredState is the failure fallback.",
+    "completionAssessment": "After success, evaluate completion tiers from trusted state, accumulated score and actual time cost.",
+    "clientVisibility": "Return only ticket context, the active node, evidence revealed by completed investigation actions and available option ids/text. Never expose future evidence, correct paths, thresholds or solutions before completion.",
+    "serverOnlyFields": ["rootCause", "technicalExplanation", "initialState", "future nodes", "outcomes", "completionAssessment", "choice feedback and scoring", "state changes"],
+    "noRepeatRewards": "Graphs are acyclic and completed sessions cannot be replayed for another reward."
+  },
+  "scenarios": [
+    {
+      "id": "IT-WORK-B-001",
+      "title": "Desktop Fails to Power On After a Desk Move",
+      "difficulty": "beginner",
+      "category": "Hardware & Peripherals",
+      "skills": ["power-path isolation", "peripheral troubleshooting", "safe hardware handling", "ticket documentation"],
+      "estimatedDurationMinutes": 25,
+      "description": "Maya from Finance reports that her desktop shows no lights or fan activity after Facilities moved the desk. The monitor powers on, but the desktop does not.",
+      "assignedBy": { "npcRole": "Service Desk Lead", "message": "Restore Maya's workstation safely. Isolate the external power path before authorizing component replacement." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "deviceType": "Dell OptiPlex desktop", "affectedService": "Finance workstation", "serviceDesk": "Northstar Service Desk" },
+      "initialState": { "investigated": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "ticket",
+      "nodes": [
+        { "id": "ticket", "type": "investigation", "prompt": "What should you inspect first?", "evidence": ["The monitor powers on from a separate socket; the desktop has no LEDs, beeps or fan movement."], "options": [
+          { "id": "A", "text": "Trace the desktop power path, test the strip with a known-good load, and run the vendor PSU self-test.", "feedback": "You isolated external supply from the desktop hardware without opening the chassis.", "score": 8, "timeCostMinutes": 5, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "power-evidence" },
+          { "id": "B", "text": "Check the asset move notes, reseat both ends of the power lead, and test an approved spare lead.", "feedback": "The method is safe and useful, although it takes longer than testing the full path in order.", "score": 4, "timeCostMinutes": 9, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "power-evidence" },
+          { "id": "C", "text": "Disconnect each peripheral and reconnect them one at a time before repeating the external power checks.", "feedback": "This eventually isolates the supply issue, but the peripherals were unlikely to explain a complete absence of standby power.", "score": -1, "timeCostMinutes": 15, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "power-evidence" }
+        ] },
+        { "id": "power-evidence", "type": "diagnosis", "prompt": "The checks are complete. What diagnosis best fits the evidence?", "evidence": ["The wall outlet powers a known-good test lamp.", "The desk surge strip produces no output from the desktop socket and its protection indicator is off.", "The desktop PSU self-test passes when connected directly to the approved bench outlet."], "options": [
+          { "id": "A", "text": "The desk surge strip failed; the desktop hardware is healthy.", "feedback": "The diagnosis explains every measured result and avoids unnecessary component replacement.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "The desktop PSU is intermittent and should be replaced immediately.", "feedback": "The known-good outlet test contradicts this conclusion; replacement would be premature.", "score": -5, "timeCostMinutes": 5, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Open the PSU casing to look for a blown fuse.", "feedback": "Opening a PSU exposes hazardous stored energy and is outside service-desk authorization.", "score": -10, "timeCostMinutes": 4, "stressChange": 3, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Choose the safest remediation.", "evidence": [], "options": [
+          { "id": "A", "text": "Tag the failed strip, replace it with an asset-approved protected strip, and reconnect the desktop.", "feedback": "The failed device is removed from service and the approved replacement restores power safely.", "score": 10, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Isolate and tag the failed strip, then escalate to Asset Support because no approved replacement is available.", "feedback": "The unsafe asset is removed from service and the evidence supports a controlled escalation, although the workstation remains unavailable.", "score": 3, "timeCostMinutes": 5, "stressChange": 0, "reputationChange": 1, "stateChanges": { "escalated": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "Replace the desktop PSU and motherboard together.", "feedback": "The evidence does not justify invasive component replacement, cost or downtime.", "score": -7, "timeCostMinutes": 25, "stressChange": 3, "reputationChange": -2, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "How will you prove the workstation is restored?", "evidence": [], "options": [
+          { "id": "A", "text": "Cold boot twice, confirm normal diagnostics, and test the monitor, keyboard and network with Maya.", "feedback": "The end-to-end check confirms stable power and usable peripherals.", "score": 8, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Observe the power LED for ten seconds and assume the rest is working.", "feedback": "A light alone does not verify boot, peripherals or the user's work path.", "score": 0, "timeCostMinutes": 1, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Skip testing because the replacement strip is new.", "feedback": "New hardware still requires functional verification in the affected environment.", "score": -4, "timeCostMinutes": 0, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "How should the ticket be closed?", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm service with Maya and record tests, failed asset tag, replacement asset and disposal route.", "feedback": "The user and asset record now have a complete, auditable resolution.", "score": 6, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Send Maya a brief message that the desktop turns on, without recording the hardware change.", "feedback": "The user is informed, but the missing asset trail prevents complete closure.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close silently because no software was changed.", "feedback": "The user and asset team need confirmation and a replacement record.", "score": -4, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The ticket is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The failed power strip was safely replaced and the workstation was verified with the user.", "requiredState": { "investigated": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 3, "teamTrust": 2 } },
+        { "id": "escalated", "type": "escalated", "description": "The ticket was escalated for specialist handling with the available evidence.", "requiredState": { "escalated": true }, "rewards": { "reputation": 0, "teamTrust": 1 } },
+        { "id": "partial_success", "type": "partial_success", "description": "Power was restored, but verification or closure evidence is incomplete.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "teamTrust": 0 } },
+        { "id": "failure", "type": "failure", "description": "The ticket was closed without a justified and verified repair.", "requiredState": {}, "rewards": { "reputation": -2, "teamTrust": -1 } }
+      ],
+      "rootCause": "A failed socket in the desk surge-protection strip prevented power from reaching the desktop; the desktop PSU and wall outlet were healthy.",
+      "technicalExplanation": "A no-power fault should be isolated from the wall outlet toward the device using safe, known-good components. External supply faults must be ruled out before opening a chassis or replacing a PSU. The repair is complete only after a stable cold boot, peripheral checks, user confirmation and asset documentation.",
+      "scenarioType": "hardware_incident",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "Safe isolation, repair, full verification and asset documentation were completed with minimal delay.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 40, "maxTotalTimeMinutes": 28 },
+        { "id": "efficient", "description": "The correct repair was verified and documented with limited rework.", "minTotalScore": 30, "maxTotalTimeMinutes": 40 },
+        { "id": "completed", "description": "The workstation was repaired and adequately verified." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-002",
+      "title": "Windows Loads a Temporary Profile at Sign-In",
+      "difficulty": "beginner",
+      "category": "Operating Systems & Troubleshooting",
+      "skills": ["Windows event logs", "profile recovery", "disk-capacity diagnosis", "data protection"],
+      "estimatedDurationMinutes": 35,
+      "description": "Aisha signs in successfully but receives a temporary desktop with missing shortcuts and settings. Her approved OneDrive files are visible in the browser.",
+      "assignedBy": { "npcRole": "Desktop Support Supervisor", "message": "Investigate the profile failure without deleting Aisha's profile or local data as a first response." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "deviceType": "Managed business laptop", "managementPlatform": "Microsoft Intune", "affectedService": "Windows user profile" },
+      "initialState": { "investigated": false, "rootCauseIdentified": false, "dataProtected": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "ticket",
+      "nodes": [
+        { "id": "ticket", "type": "investigation", "prompt": "Which investigation will reveal why Windows created a temporary profile?", "evidence": ["Windows displays: ‘We can't sign in to your account.’ The issue repeats after one normal restart."], "options": [
+          { "id": "A", "text": "Check User Profile Service events, free disk space and the profile folder status.", "feedback": "The checks target the mechanism that loads and writes the local profile.", "score": 8, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "profile-evidence" },
+          { "id": "B", "text": "Compare sign-in with a support test account, then inspect profile events and disk capacity.", "feedback": "The comparison is valid but adds time before reaching the same evidence.", "score": 4, "timeCostMinutes": 12, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "profile-evidence" },
+          { "id": "C", "text": "Run a full endpoint health report before reviewing the profile-specific logs.", "feedback": "The broad report is inefficient, but it eventually includes the required disk and event evidence.", "score": -1, "timeCostMinutes": 18, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "profile-evidence" }
+        ] },
+        { "id": "profile-evidence", "type": "diagnosis", "prompt": "What is the most likely root cause?", "evidence": ["User Profile Service logged Event 1500: insufficient system resources to load the profile.", "The system drive has 180 MB free.", "Aisha's profile folder exists and its permissions match the managed baseline."], "options": [
+          { "id": "A", "text": "Critically low system-drive space prevented the profile service from loading and updating Aisha's profile.", "feedback": "The event and capacity evidence directly support this diagnosis.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true }, "nextNodeId": "data-safety" },
+          { "id": "B", "text": "The profile is corrupt and must be deleted.", "feedback": "No corruption evidence exists, and deletion would risk local data.", "score": -6, "timeCostMinutes": 4, "stressChange": 2, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "data-safety" },
+          { "id": "C", "text": "Disable endpoint protection because it may be locking the profile.", "feedback": "There is no security-product evidence, and disabling protection is an unsafe shortcut.", "score": -10, "timeCostMinutes": 3, "stressChange": 3, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "data-safety" }
+        ] },
+        { "id": "data-safety", "type": "investigation", "prompt": "Before cleanup, how should you protect user data?", "evidence": ["OneDrive reports the known folders synchronized at 09:42. A local Downloads folder contains two files not covered by Known Folder Move."], "options": [
+          { "id": "A", "text": "Confirm the sync status and copy the two local files to the approved support staging area with Aisha's consent.", "feedback": "The unsynchronized data is protected before any cleanup.", "score": 7, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 2, "stateChanges": { "dataProtected": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "Rely on OneDrive without checking folders outside Known Folder Move.", "feedback": "This overlooks the two local files identified by the investigation.", "score": 0, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Ask Aisha for her password so you can copy files while signed in as her.", "feedback": "Support must never request a user's password; use approved elevation and consent workflows.", "score": -10, "timeCostMinutes": 2, "stressChange": 3, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Choose the corrective action.", "evidence": [], "options": [
+          { "id": "A", "text": "Use managed Storage cleanup for approved temporary files, restore safe free-space headroom, then sign out the temporary profile.", "feedback": "The supported cleanup addresses the measured cause without deleting the user profile.", "score": 10, "timeCostMinutes": 10, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true }, "availableWhen": { "dataProtected": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Delete the entire user profile and let Windows create another one.", "feedback": "This destructive response is not justified and risks local settings and data.", "score": -8, "timeCostMinutes": 12, "stressChange": 3, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "After protecting local data, escalate with the profile events and capacity report because approved cleanup cannot free enough space.", "feedback": "The escalation preserves data and gives Desktop Engineering the evidence needed for storage remediation.", "score": 3, "timeCostMinutes": 8, "stressChange": 0, "reputationChange": 1, "stateChanges": { "escalated": true }, "availableWhen": { "dataProtected": true }, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "How do you verify the profile recovery?", "evidence": [], "options": [
+          { "id": "A", "text": "Restart, have Aisha sign in, confirm her normal profile path and settings, and check that Profile Service errors do not recur.", "feedback": "The user context and system logs both confirm recovery.", "score": 8, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Confirm the disk now has free space without signing in again.", "feedback": "Capacity improved, but the affected profile has not been tested.", "score": 0, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Close after one successful support-account login.", "feedback": "A different account does not verify Aisha's profile.", "score": -4, "timeCostMinutes": 2, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Complete the ticket record.", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm Aisha's files and settings, document the event, cleanup scope, free space and prevention advice.", "feedback": "The closure is clear, user-confirmed and auditable.", "score": 6, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Tell Aisha the laptop is fixed but omit what was removed and how much space remains.", "feedback": "The user is notified, but the technical record is incomplete.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close without user confirmation because Windows started normally.", "feedback": "The affected user's data and settings still need confirmation.", "score": -4, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The ticket is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "Aisha's normal profile was restored without deleting it, and her data was protected and verified.", "requiredState": { "investigated": true, "rootCauseIdentified": true, "dataProtected": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 3, "customerSatisfaction": 2 } },
+        { "id": "escalated", "type": "escalated", "description": "The profile issue was escalated with diagnostic and data-protection evidence.", "requiredState": { "escalated": true }, "rewards": { "reputation": 0, "teamTrust": 1 } },
+        { "id": "partial_success", "type": "partial_success", "description": "Cleanup was performed, but profile verification or data handling is incomplete.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "customerSatisfaction": 0 } },
+        { "id": "failure", "type": "failure", "description": "The profile was not safely restored and verified.", "requiredState": {}, "rewards": { "reputation": -2, "customerSatisfaction": -2 } }
+      ],
+      "rootCause": "The system drive was critically low on free space, so Windows User Profile Service could not load and update the existing profile and signed the user into a temporary profile.",
+      "technicalExplanation": "Profile Service events and disk capacity should be checked before assuming corruption. Protect unsynchronized user data, use approved cleanup, preserve the existing profile, then verify the affected user's path, settings and event log after restart.",
+      "scenarioType": "windows_profile_incident",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "The profile was recovered efficiently with explicit data protection and complete verification.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 45, "maxTotalTimeMinutes": 42 },
+        { "id": "efficient", "description": "The root cause was fixed and the user profile was verified without destructive action.", "minTotalScore": 34, "maxTotalTimeMinutes": 55 },
+        { "id": "completed", "description": "The profile was safely restored and verified." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-003",
+      "title": "Employee Cannot Reach the Internal Network",
+      "difficulty": "beginner",
+      "category": "Networking & Connectivity",
+      "skills": ["scope isolation", "DHCP troubleshooting", "physical network testing", "connectivity verification"],
+      "estimatedDurationMinutes": 30,
+      "description": "Daniel's wired workstation cannot reach the intranet or network printers. Nearby employees are working normally and Wi-Fi is disabled by policy on this desktop.",
+      "assignedBy": { "npcRole": "Network Support Lead", "message": "Determine whether the fault is local or shared before changing network infrastructure." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "deviceType": "Managed desktop", "networkEnvironment": "Corporate DHCP VLAN 30", "affectedService": "Wired internal network" },
+      "initialState": { "investigated": false, "scopeConfirmed": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "ticket",
+      "nodes": [
+        { "id": "ticket", "type": "investigation", "prompt": "How will you establish the incident scope?", "evidence": ["Daniel reports the intranet stopped working after his desk area was cleaned."], "options": [
+          { "id": "A", "text": "Check the service dashboard, test one nearby workstation, and inspect Daniel's link state.", "feedback": "You distinguish a local endpoint issue from a shared outage before making changes.", "score": 8, "timeCostMinutes": 5, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true, "scopeConfirmed": true }, "nextNodeId": "network-evidence" },
+          { "id": "B", "text": "Review switch monitoring first, then compare Daniel's port with an adjacent active port.", "feedback": "This is a sound but slower way to confirm the scope.", "score": 4, "timeCostMinutes": 9, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true, "scopeConfirmed": true }, "nextNodeId": "network-evidence" },
+          { "id": "C", "text": "Run the full corporate network checklist before checking whether anyone else is affected.", "feedback": "The checklist eventually confirms a local fault, but it delays a simple scope check.", "score": -1, "timeCostMinutes": 16, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true, "scopeConfirmed": true }, "nextNodeId": "network-evidence" }
+        ] },
+        { "id": "network-evidence", "type": "diagnosis", "prompt": "Which diagnosis matches the collected network evidence?", "evidence": ["No shared outage is reported and the adjacent workstation is online.", "Daniel's adapter has an APIPA 169.254.x.x address and no default gateway.", "The switch port becomes active when an approved test cable replaces Daniel's patch cable."], "options": [
+          { "id": "A", "text": "Daniel's patch cable is damaged, preventing a stable link and DHCP lease.", "feedback": "The cable substitution and APIPA address support this diagnosis.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "The DHCP service for VLAN 30 is down company-wide.", "feedback": "Nearby clients and monitoring contradict a shared DHCP outage.", "score": -5, "timeCostMinutes": 4, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Restart the access switch immediately to clear its port state.", "feedback": "Restarting shared infrastructure without impact assessment is risky and unsupported by the evidence.", "score": -10, "timeCostMinutes": 4, "stressChange": 3, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Select the appropriate repair.", "evidence": [], "options": [
+          { "id": "A", "text": "Replace the damaged patch cable with a certified asset, secure its route, and renew the DHCP lease.", "feedback": "The physical fault is corrected and the client requests fresh network configuration.", "score": 10, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Assign a guessed static address so Daniel can work temporarily.", "feedback": "An unmanaged static address can conflict with another host and bypasses the real fault.", "score": -5, "timeCostMinutes": 5, "stressChange": 2, "reputationChange": -2, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "Move Daniel to another desk without replacing or tagging the cable.", "feedback": "Connectivity may return, but the defective asset remains in service and the incident is not resolved.", "score": 1, "timeCostMinutes": 10, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "What verifies a complete network restoration?", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm a valid DHCP lease, gateway and DNS resolution, then test the intranet and printer with Daniel.", "feedback": "The checks validate the full affected path rather than just link lights.", "score": 8, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Verify only that the Ethernet icon no longer shows a warning.", "feedback": "The icon does not prove DHCP, DNS or application access.", "score": 0, "timeCostMinutes": 1, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Ping a public IP and close the incident.", "feedback": "A public ping does not verify the internal services Daniel reported.", "score": -3, "timeCostMinutes": 2, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Close or escalate the network ticket.", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm service with Daniel and document the cable asset, DHCP result and application tests.", "feedback": "The ticket records the cause, repair and user-confirmed verification.", "score": 6, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Escalate to Network Operations with the link and cable-test evidence instead of making an unsupported switch change.", "feedback": "The escalation is safe and evidence-backed, though the local repair remains incomplete.", "score": 3, "timeCostMinutes": 5, "stressChange": 0, "reputationChange": 1, "stateChanges": { "escalated": true, "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close the ticket without telling Daniel what was tested.", "feedback": "The user and service record lack required closure information.", "score": -4, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The ticket is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The damaged cable was replaced and internal connectivity was verified end to end.", "requiredState": { "investigated": true, "scopeConfirmed": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 3, "teamTrust": 2 } },
+        { "id": "escalated", "type": "escalated", "description": "Network Operations received a safe escalation with useful scope and link evidence.", "requiredState": { "escalated": true }, "rewards": { "reputation": 1, "teamTrust": 1 } },
+        { "id": "partial_success", "type": "partial_success", "description": "A repair was applied, but complete network verification is missing.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "teamTrust": 0 } },
+        { "id": "failure", "type": "failure", "description": "The local network fault was not correctly repaired and verified.", "requiredState": {}, "rewards": { "reputation": -2, "teamTrust": -1 } }
+      ],
+      "rootCause": "A damaged Ethernet patch cable prevented a stable physical link, so the workstation could not obtain a DHCP lease and assigned itself an APIPA address.",
+      "technicalExplanation": "Confirm scope before touching shared infrastructure. APIPA indicates that normal address configuration was not obtained; link-state comparison and a known-good cable isolate Layer 1. After replacement, validate DHCP, gateway, DNS and the reported internal services.",
+      "scenarioType": "network_connectivity_incident",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "The local fault was isolated quickly and the complete service path was verified.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 40, "maxTotalTimeMinutes": 32 },
+        { "id": "efficient", "description": "The correct network repair was completed with sufficient verification.", "minTotalScore": 30, "maxTotalTimeMinutes": 45 },
+        { "id": "completed", "description": "Connectivity was restored and verified." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-004",
+      "title": "Authorized User Cannot Open the Expenses Application",
+      "difficulty": "beginner",
+      "category": "Identity & Access Management",
+      "skills": ["authorization verification", "least privilege", "group membership", "access validation"],
+      "estimatedDurationMinutes": 30,
+      "description": "Priya moved into the Procurement team and cannot open the approved Expenses Portal. Her manager states that access was included in the completed role-change request.",
+      "assignedBy": { "npcRole": "Identity Operations Lead", "message": "Restore only the access Priya is authorized to receive. Preserve the approval and audit trail." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "identityPlatform": "Microsoft Entra ID", "affectedService": "Expenses Portal", "serviceDesk": "Northstar Service Desk" },
+      "initialState": { "investigated": false, "authorizationVerified": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "ticket",
+      "nodes": [
+        { "id": "ticket", "type": "investigation", "prompt": "What should be checked before changing access?", "evidence": ["Priya can sign in to other corporate services and MFA succeeds."], "options": [
+          { "id": "A", "text": "Validate the role-change approval, required application role, account status and current group membership.", "feedback": "You verify authorization and technical state before granting anything.", "score": 8, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "identity-evidence" },
+          { "id": "B", "text": "Compare Priya's access with another Procurement user, then confirm the approved request and group model.", "feedback": "The comparison is useful but slower than starting with the authoritative approval.", "score": 4, "timeCostMinutes": 10, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "identity-evidence" },
+          { "id": "C", "text": "Review every group on Priya's account before locating the relevant approval.", "feedback": "The broad audit is inefficient, but it eventually reaches the required authorization evidence.", "score": -1, "timeCostMinutes": 16, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "identity-evidence" }
+        ] },
+        { "id": "identity-evidence", "type": "diagnosis", "prompt": "What explains the access failure?", "evidence": ["Request IAM-2048 is approved by Priya's manager and application owner for the Expenses-Submitter role.", "Priya's account is enabled, licensed and passes MFA.", "The Expenses-Submitter group is absent; the role-change workflow logged a failed group-add step."], "options": [
+          { "id": "A", "text": "The approved role-change workflow failed to add the least-privilege Expenses-Submitter group.", "feedback": "This diagnosis matches both the approval and workflow audit.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true, "authorizationVerified": true }, "nextNodeId": "access-review" },
+          { "id": "B", "text": "Priya's password is wrong and should be reset.", "feedback": "Successful sign-in and MFA rule out a general password failure.", "score": -5, "timeCostMinutes": 5, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "access-review" },
+          { "id": "C", "text": "The simplest solution is to make Priya a tenant administrator.", "feedback": "Global administrative access is unauthorized and grossly exceeds the approved role.", "score": -10, "timeCostMinutes": 2, "stressChange": 3, "reputationChange": -4, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "access-review" }
+        ] },
+        { "id": "access-review", "type": "investigation", "prompt": "Which entitlement should be implemented?", "evidence": ["The application catalog maps Expenses-Submitter to create and view-own-claim permissions only. Expenses-Approver can approve payments and is not part of Priya's request."], "options": [
+          { "id": "A", "text": "Use the approved request to add only Expenses-Submitter and retain the request ID in the audit note.", "feedback": "The change follows authorization and least privilege.", "score": 7, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "authorizationVerified": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "Add both Submitter and Approver so Priya will not need another request later.", "feedback": "The extra role is not approved and violates least privilege.", "score": -7, "timeCostMinutes": 3, "stressChange": 2, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Ask Priya to share another employee's account until the workflow is repaired.", "feedback": "Account sharing destroys accountability and is prohibited.", "score": -10, "timeCostMinutes": 2, "stressChange": 3, "reputationChange": -4, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Apply or escalate the identity change.", "evidence": [], "options": [
+          { "id": "A", "text": "Add Priya to Expenses-Submitter through the managed IAM workflow and record IAM-2048.", "feedback": "The approved least-privilege entitlement is applied through the auditable path.", "score": 10, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true }, "availableWhen": { "authorizationVerified": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Escalate to Identity Operations with the failed workflow event and approved request.", "feedback": "This is a safe evidence-backed escalation when you cannot execute the managed change.", "score": 4, "timeCostMinutes": 5, "stressChange": 0, "reputationChange": 1, "stateChanges": { "escalated": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "Grant a direct application role outside the IAM workflow.", "feedback": "The bypass creates an unmanaged entitlement without the required lifecycle controls.", "score": -8, "timeCostMinutes": 3, "stressChange": 2, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "How will you verify access without over-granting?", "evidence": [], "options": [
+          { "id": "A", "text": "Refresh Priya's token, confirm submitter access, verify approval controls remain unavailable, and review the audit event.", "feedback": "Positive and negative permission checks confirm least-privilege access.", "score": 8, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Confirm the group appears in Entra ID but do not test the application.", "feedback": "Directory membership alone does not prove the application token and role are correct.", "score": 0, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Ask Priya to approve a payment as the test.", "feedback": "That action exceeds her authorized Submitter role and would be an invalid test.", "score": -6, "timeCostMinutes": 3, "stressChange": 2, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Finish the access ticket.", "evidence": [], "options": [
+          { "id": "A", "text": "Tell Priya access is restored, document approval, group, audit event and least-privilege verification.", "feedback": "The user and audit trail receive a complete closure record.", "score": 6, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Tell Priya to try again but omit the approval and entitlement details from the ticket.", "feedback": "The user is informed, but the identity audit trail is incomplete.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close the request without user confirmation.", "feedback": "Access changes require user validation and complete documentation.", "score": -4, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The ticket is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The approved least-privilege role was restored and both allowed and denied functions were verified.", "requiredState": { "investigated": true, "authorizationVerified": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 3, "teamTrust": 3 } },
+        { "id": "escalated", "type": "escalated", "description": "Identity Operations received the approved request and failed-workflow evidence.", "requiredState": { "escalated": true }, "rewards": { "reputation": 1, "teamTrust": 1 } },
+        { "id": "partial_success", "type": "partial_success", "description": "Access was changed, but least-privilege verification or closure is incomplete.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "teamTrust": 0 } },
+        { "id": "failure", "type": "failure", "description": "Authorized access was not safely and audibly restored.", "requiredState": {}, "rewards": { "reputation": -3, "teamTrust": -2 } }
+      ],
+      "rootCause": "The approved role-change workflow failed during the group-add step, leaving Priya without the Expenses-Submitter entitlement even though her account and authentication were healthy.",
+      "technicalExplanation": "Authorization must come from an approved source, not a user request alone. Apply only the cataloged least-privilege role through the managed workflow, then refresh authentication and verify both permitted and prohibited application actions plus the audit event.",
+      "scenarioType": "identity_access_request",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "Authorization and least privilege were preserved with complete functional and audit verification.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 45, "maxTotalTimeMinutes": 36 },
+        { "id": "efficient", "description": "The approved entitlement was restored and verified without excess access.", "minTotalScore": 34, "maxTotalTimeMinutes": 50 },
+        { "id": "completed", "description": "Authorized access was restored and verified." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-005",
+      "title": "Teams Desktop App Is Stuck in a Sign-In Loop",
+      "difficulty": "beginner",
+      "category": "Microsoft 365 & Collaboration",
+      "skills": ["service-health checks", "client authentication", "cache recovery", "collaboration testing"],
+      "estimatedDurationMinutes": 25,
+      "description": "Omar can open Teams in a browser, but the Windows desktop client repeatedly returns to the sign-in screen after MFA.",
+      "assignedBy": { "npcRole": "Microsoft 365 Support Lead", "message": "Confirm service health and isolate the desktop client before changing licenses or identity settings." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "collaborationService": "Microsoft Teams", "identityPlatform": "Microsoft Entra ID", "affectedService": "Teams desktop client" },
+      "initialState": { "investigated": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "ticket",
+      "nodes": [
+        { "id": "ticket", "type": "investigation", "prompt": "Which checks best isolate the sign-in loop?", "evidence": ["Omar completes MFA, then the desktop client returns to the account picker."], "options": [
+          { "id": "A", "text": "Check Microsoft 365 health, Entra sign-in logs, web access and the desktop client's local authentication state.", "feedback": "The sequence separates service, identity and client-local causes.", "score": 8, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "teams-evidence" },
+          { "id": "B", "text": "Test Teams web and another managed desktop, then review Omar's sign-in logs and client state.", "feedback": "The comparison is valid but takes longer than the direct isolation sequence.", "score": 4, "timeCostMinutes": 10, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "teams-evidence" },
+          { "id": "C", "text": "Collect the full Microsoft support bundle before checking service health or web access.", "feedback": "The broad collection eventually contains the evidence but adds unnecessary delay.", "score": -1, "timeCostMinutes": 15, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "teams-evidence" }
+        ] },
+        { "id": "teams-evidence", "type": "diagnosis", "prompt": "What does the evidence indicate?", "evidence": ["Microsoft 365 reports no Teams incident.", "Entra shows successful MFA and token issuance without conditional-access failure.", "Teams web works; the desktop client log reports a stale Web Account Manager token reference."], "options": [
+          { "id": "A", "text": "The desktop client has stale local authentication state; the account, license and cloud service are healthy.", "feedback": "The browser and sign-in logs isolate the issue to local client state.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "Omar's Teams license should be removed and reassigned.", "feedback": "Working web access proves the license is already effective.", "score": -5, "timeCostMinutes": 5, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Disable MFA for Omar so the desktop client can bypass the loop.", "feedback": "MFA succeeded and must not be weakened to work around a client cache problem.", "score": -10, "timeCostMinutes": 3, "stressChange": 3, "reputationChange": -4, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Choose the supported client recovery.", "evidence": [], "options": [
+          { "id": "A", "text": "Sign out of Teams, quit it fully, clear only the documented Teams authentication cache, then sign in again.", "feedback": "The supported reset removes stale local state without changing cloud authorization.", "score": 10, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Escalate to Microsoft 365 Support with service health, sign-in logs and client diagnostics if the documented reset is unavailable.", "feedback": "The evidence-backed escalation is safe, although it does not immediately restore the desktop client.", "score": 3, "timeCostMinutes": 8, "stressChange": 0, "reputationChange": 1, "stateChanges": { "escalated": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "Delete Omar's complete Windows credential store.", "feedback": "This destructive broad reset can disrupt unrelated applications and is not justified.", "score": -8, "timeCostMinutes": 10, "stressChange": 2, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "How should Teams be verified?", "evidence": [], "options": [
+          { "id": "A", "text": "Restart Teams, confirm persistent sign-in, send a test chat and join a test meeting with audio device checks.", "feedback": "Authentication and the user's main collaboration paths are verified.", "score": 8, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Stop after the Teams home screen appears once.", "feedback": "A single launch does not prove token persistence or meeting functionality.", "score": 0, "timeCostMinutes": 1, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Use web Teams as the permanent workaround without retesting the desktop app.", "feedback": "The requested desktop service remains unverified.", "score": -3, "timeCostMinutes": 2, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Complete the Microsoft 365 ticket.", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm the desktop client with Omar and document service health, sign-in evidence, cache scope and functional tests.", "feedback": "The closure explains why identity and licensing were not changed.", "score": 6, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Tell Omar to use Teams normally but record only ‘cache cleared.’", "feedback": "The user is informed, but the diagnostic and verification record is weak.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close automatically when the client launches.", "feedback": "User confirmation and the verified collaboration tests are missing.", "score": -4, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The ticket is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The stale Teams client state was safely reset and persistent collaboration functions were verified.", "requiredState": { "investigated": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 3, "customerSatisfaction": 2 } },
+        { "id": "escalated", "type": "escalated", "description": "Microsoft 365 support received the relevant service, sign-in and client evidence.", "requiredState": { "escalated": true }, "rewards": { "reputation": 0, "teamTrust": 1 } },
+        { "id": "partial_success", "type": "partial_success", "description": "The local client was reset, but persistent sign-in or collaboration verification is incomplete.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "customerSatisfaction": 0 } },
+        { "id": "failure", "type": "failure", "description": "The Teams sign-in loop was not safely resolved and verified.", "requiredState": {}, "rewards": { "reputation": -2, "customerSatisfaction": -2 } }
+      ],
+      "rootCause": "A stale Web Account Manager token reference in the Teams desktop client caused a sign-in loop even though Entra authentication, licensing and Teams cloud service were healthy.",
+      "technicalExplanation": "Service health, Entra logs and working web access separate cloud identity from client-local state. Reset only the documented Teams authentication cache, preserve MFA and licensing, then test persistent sign-in, chat and meeting functions.",
+      "scenarioType": "microsoft_365_client_incident",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "The client-local cause was isolated quickly and collaboration functions were fully verified.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 40, "maxTotalTimeMinutes": 28 },
+        { "id": "efficient", "description": "The supported cache reset restored Teams with sufficient verification.", "minTotalScore": 30, "maxTotalTimeMinutes": 42 },
+        { "id": "completed", "description": "The Teams desktop client was restored and verified." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-006",
+      "title": "Employee Reports a Suspicious Payroll Email",
+      "difficulty": "beginner",
+      "category": "Security & Incident Response",
+      "skills": ["phishing triage", "message-header analysis", "containment", "security escalation"],
+      "estimatedDurationMinutes": 35,
+      "description": "Leena reports an unexpected payroll email asking her to review a document through a link. She did not click it and used the Outlook report button.",
+      "assignedBy": { "npcRole": "Security Operations Coordinator", "message": "Preserve the evidence, assess exposure, contain the message and follow the security escalation procedure." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "collaborationService": "Microsoft Exchange Online", "securityPlatform": "Microsoft Defender for Office 365", "affectedService": "Corporate email" },
+      "initialState": { "investigated": false, "contained": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "ticket",
+      "nodes": [
+        { "id": "ticket", "type": "investigation", "prompt": "How should the reported message be investigated?", "evidence": ["Leena reported the message through the approved security control and says she did not click or reply."], "options": [
+          { "id": "A", "text": "Preserve the reported message, inspect headers and URL safely, and search for matching messages in the tenant.", "feedback": "You gather indicators without opening the link in a normal browser.", "score": 8, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "security-evidence" },
+          { "id": "B", "text": "Review the secure-email sandbox verdict first, then correlate headers and tenant message trace.", "feedback": "This is a valid, slightly slower evidence path.", "score": 4, "timeCostMinutes": 11, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "security-evidence" },
+          { "id": "C", "text": "Manually copy every header field into the ticket before using the security search tools.", "feedback": "The exhaustive transcription is inefficient, but the approved analysis still reveals the indicators.", "score": -1, "timeCostMinutes": 18, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "security-evidence" }
+        ] },
+        { "id": "security-evidence", "type": "diagnosis", "prompt": "Classify the message from the revealed indicators.", "evidence": ["The display name resembles Payroll, but the sending domain is payrol1-notice.example.", "SPF and DKIM fail; the URL redirects to a synthetic Microsoft 365 credential-harvest page.", "Message trace finds the same message in six other mailboxes; no click telemetry is recorded for Leena."], "options": [
+          { "id": "A", "text": "This is a credential-phishing campaign using a lookalike domain; Leena has no observed exposure.", "feedback": "The authentication failures, redirect and tenant scope support this classification.", "score": 10, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true }, "nextNodeId": "containment" },
+          { "id": "B", "text": "It is legitimate because the display name says Payroll.", "feedback": "Display names are not identity proof and the technical indicators show phishing.", "score": -7, "timeCostMinutes": 2, "stressChange": 2, "reputationChange": -3, "stateChanges": {}, "nextNodeId": "containment" },
+          { "id": "C", "text": "Open the URL on the support workstation to see whether it asks for a password.", "feedback": "Opening a known suspicious link outside the approved sandbox creates avoidable exposure.", "score": -10, "timeCostMinutes": 3, "stressChange": 3, "reputationChange": -4, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "containment" }
+        ] },
+        { "id": "containment", "type": "implementation", "prompt": "What immediate containment is appropriate?", "evidence": [], "options": [
+          { "id": "A", "text": "Quarantine the matching messages through Defender and block the confirmed sender domain and URL indicators.", "feedback": "The campaign is contained across affected mailboxes using approved controls.", "score": 9, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "contained": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "Delete only Leena's copy and leave the other six messages for their users to assess.", "feedback": "This does not contain the tenant-wide campaign.", "score": 0, "timeCostMinutes": 3, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Block all external email until Security reviews the report.", "feedback": "The response is disproportionate and would disrupt business without authorization.", "score": -8, "timeCostMinutes": 4, "stressChange": 3, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Complete the incident response action.", "evidence": [], "options": [
+          { "id": "A", "text": "Escalate the preserved indicators and tenant search results to Security Operations, noting that Leena did not click.", "feedback": "Security receives complete evidence and an accurate exposure assessment without an unnecessary password reset.", "score": 9, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true, "escalated": true }, "availableWhen": { "contained": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Force-reset Leena's password even though there is no click or credential-entry evidence.", "feedback": "A reset may be appropriate after exposure, but it is not justified by the current telemetry and adds disruption.", "score": -2, "timeCostMinutes": 12, "stressChange": 2, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "verification" },
+          { "id": "C", "text": "Close as spam without Security escalation because the user did not click.", "feedback": "The multi-mailbox credential campaign still requires security tracking and response.", "score": -6, "timeCostMinutes": 2, "stressChange": 1, "reputationChange": -3, "stateChanges": {}, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "How will containment and exposure be verified?", "evidence": [], "options": [
+          { "id": "A", "text": "Repeat the tenant search, confirm quarantine and indicator blocks, and review click telemetry for all recipients.", "feedback": "The checks validate containment and identify whether any recipient needs account-response actions.", "score": 8, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Confirm only that Leena no longer sees the email.", "feedback": "One mailbox does not prove tenant-wide containment or exposure status.", "score": 0, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Assume the block worked because Defender accepted the command.", "feedback": "Command acceptance is not evidence that all matching messages and indicators were handled.", "score": -3, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Communicate the incident outcome.", "evidence": [], "options": [
+          { "id": "A", "text": "Thank Leena, confirm no observed exposure, provide reporting guidance, and link the Security incident reference.", "feedback": "The user receives accurate reassurance and future reporting guidance while the incident remains auditable.", "score": 6, "timeCostMinutes": 4, "stressChange": -2, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Tell Leena the message was deleted without explaining the exposure result or reporting guidance.", "feedback": "The user is notified, but the security communication is incomplete.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Do not respond because Security now owns the incident.", "feedback": "The reporting employee still needs confirmation and guidance.", "score": -4, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The incident is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The phishing campaign was contained, verified and escalated with an accurate exposure assessment.", "requiredState": { "investigated": true, "contained": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 4, "teamTrust": 3 } },
+        { "id": "escalated", "type": "escalated", "description": "Security Operations received the incident, but one or more containment or verification steps remain incomplete.", "requiredState": { "escalated": true }, "rewards": { "reputation": 1, "teamTrust": 2 } },
+        { "id": "partial_success", "type": "partial_success", "description": "Some response work was performed, but complete containment and verification were not demonstrated.", "requiredState": { "contained": true }, "rewards": { "reputation": 0, "teamTrust": 0 } },
+        { "id": "failure", "type": "failure", "description": "The suspected phishing campaign was not handled through a safe, complete incident process.", "requiredState": {}, "rewards": { "reputation": -4, "teamTrust": -3 } }
+      ],
+      "rootCause": "A lookalike external domain delivered a credential-phishing campaign to seven mailboxes; Leena reported it before interacting and had no observed exposure.",
+      "technicalExplanation": "Preserve and analyze suspicious mail through approved tools, correlate authentication and URL indicators, assess scope, contain every matching message, block confirmed indicators and escalate to Security. Account resets should follow exposure evidence, not replace investigation.",
+      "scenarioType": "security_incident",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "The campaign was safely analyzed, contained, escalated and verified with precise user communication.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 48, "maxTotalTimeMinutes": 42 },
+        { "id": "efficient", "description": "The phishing incident was contained and verified with adequate evidence.", "minTotalScore": 36, "maxTotalTimeMinutes": 58 },
+        { "id": "completed", "description": "The security incident was safely contained, verified and communicated." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-007",
+      "title": "Prioritize a Busy Service Desk Queue",
+      "difficulty": "beginner",
+      "category": "IT Service Management & Troubleshooting",
+      "skills": ["impact and urgency", "major incident triage", "SLA management", "stakeholder communication"],
+      "estimatedDurationMinutes": 30,
+      "description": "Three tickets arrive together: payroll cannot process salaries for 180 employees, the CEO's office printer jams, and one employee needs a password reset for a noncritical learning portal.",
+      "assignedBy": { "npcRole": "Service Desk Manager", "message": "Triage the queue using impact, urgency and service commitments, then coordinate the highest-priority response." },
+      "environment": { "serviceDesk": "Northstar Service Desk", "affectedService": "Multi-ticket support queue", "monitoringPlatform": "Service health dashboard", "networkEnvironment": "Corporate campus" },
+      "initialState": { "investigated": false, "prioritySet": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "queue",
+      "nodes": [
+        { "id": "queue", "type": "investigation", "prompt": "How should the three tickets be triaged?", "evidence": ["All three tickets were created within two minutes and currently show the same default priority."], "options": [
+          { "id": "A", "text": "Confirm affected users, business impact, time sensitivity, known outages and SLA for each ticket.", "feedback": "You collect the facts required for defensible priority rather than relying on job title or arrival order.", "score": 8, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "triage-evidence" },
+          { "id": "B", "text": "Review the SLA matrix and call each requester to confirm impact before assigning priority.", "feedback": "This is valid but takes longer than using existing service and monitoring data first.", "score": 4, "timeCostMinutes": 11, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "triage-evidence" },
+          { "id": "C", "text": "Read every historical ticket for all three services before checking current impact.", "feedback": "The history review is excessive, but it eventually yields the relevant scope and SLA facts.", "score": -1, "timeCostMinutes": 18, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "triage-evidence" }
+        ] },
+        { "id": "triage-evidence", "type": "diagnosis", "prompt": "Which ticket receives the highest priority?", "evidence": ["Payroll processing is unavailable to the entire Payroll team and the salary cutoff is in 90 minutes.", "The CEO can print through a nearby secure printer; the local device has a jam.", "The learning portal reset has a four-hour SLA and no immediate business deadline."], "options": [
+          { "id": "A", "text": "Treat payroll as the P1 major incident; assign the printer workaround and queue the password reset within SLA.", "feedback": "The decision correctly uses organization-wide impact, urgency and available workarounds.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "prioritySet": true, "rootCauseIdentified": true }, "nextNodeId": "response-plan" },
+          { "id": "B", "text": "Handle the CEO's printer first because executive requests always outrank service impact.", "feedback": "Requester seniority does not outweigh a time-critical payroll outage with broad impact.", "score": -7, "timeCostMinutes": 3, "stressChange": 2, "reputationChange": -3, "stateChanges": {}, "nextNodeId": "response-plan" },
+          { "id": "C", "text": "Work strictly oldest-first and leave all tickets at default priority.", "feedback": "Arrival order ignores documented impact and urgency.", "score": -5, "timeCostMinutes": 2, "stressChange": 2, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "response-plan" }
+        ] },
+        { "id": "response-plan", "type": "implementation", "prompt": "Coordinate the queue response.", "evidence": [], "options": [
+          { "id": "A", "text": "Declare the payroll major incident, page the application team, assign an owner and communications cadence, and delegate the other tickets.", "feedback": "The plan protects the critical service while keeping the lower-priority tickets owned.", "score": 10, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 3, "stateChanges": { "remediationApplied": true }, "availableWhen": { "prioritySet": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Escalate payroll to the application team but leave the printer and password-reset tickets without owners.", "feedback": "The critical issue is escalated, but the remaining queue is not controlled.", "score": 2, "timeCostMinutes": 6, "stressChange": 1, "reputationChange": 0, "stateChanges": { "escalated": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "Close the printer and password tickets as duplicates of payroll to reduce the queue.", "feedback": "They are unrelated issues; false closure corrupts service records and abandons users.", "score": -9, "timeCostMinutes": 2, "stressChange": 3, "reputationChange": -4, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "What proves the prioritized response is working?", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm payroll service restoration with Payroll, verify monitoring, and check that the delegated tickets have owners and SLA timers.", "feedback": "The critical service and the remaining queue are both verified.", "score": 8, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Verify only that the application team acknowledged the page.", "feedback": "Acknowledgement is not service restoration or queue control.", "score": 0, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Wait for users to reopen any unresolved ticket.", "feedback": "Passive verification risks missed payroll and SLA breaches.", "score": -5, "timeCostMinutes": 5, "stressChange": 2, "reputationChange": -3, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Complete the queue update.", "evidence": [], "options": [
+          { "id": "A", "text": "Publish the payroll restoration update, record the timeline and owners, and notify the printer and learning-portal users of their status.", "feedback": "Every stakeholder has an accurate status and the major incident has an auditable record.", "score": 6, "timeCostMinutes": 5, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Notify Payroll only and leave the other requesters to check the portal.", "feedback": "The major incident is communicated, but the delegated queue lacks direct status updates.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close all three tickets with the note ‘busy period resolved.’", "feedback": "The generic closure lacks service-specific evidence and misrepresents unresolved work.", "score": -7, "timeCostMinutes": 2, "stressChange": 2, "reputationChange": -3, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The work queue is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The payroll incident was correctly prioritized and coordinated while the remaining tickets retained owners and SLA control.", "requiredState": { "investigated": true, "prioritySet": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 4, "teamTrust": 3 } },
+        { "id": "escalated", "type": "escalated", "description": "The payroll incident was escalated, but queue verification or stakeholder closure remains incomplete.", "requiredState": { "escalated": true }, "rewards": { "reputation": 1, "teamTrust": 2 } },
+        { "id": "partial_success", "type": "partial_success", "description": "A response plan was started, but complete service and queue control were not demonstrated.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "teamTrust": 0 } },
+        { "id": "failure", "type": "failure", "description": "The queue was not prioritized and coordinated using impact, urgency and SLA evidence.", "requiredState": {}, "rewards": { "reputation": -3, "teamTrust": -3 } }
+      ],
+      "rootCause": "The queue's default priorities did not reflect business impact and urgency; the time-critical payroll outage required major-incident treatment ahead of two lower-impact tickets with workarounds or longer SLAs.",
+      "technicalExplanation": "ITSM priority combines impact and urgency, not requester rank or arrival order. A major incident needs clear ownership, technical escalation, communication cadence and restoration verification while other tickets remain assigned and within SLA.",
+      "scenarioType": "service_desk_triage",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "Impact-based triage, major-incident coordination and complete queue communication were handled efficiently.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 40, "maxTotalTimeMinutes": 32 },
+        { "id": "efficient", "description": "The correct priority and response plan were verified with limited delay.", "minTotalScore": 30, "maxTotalTimeMinutes": 48 },
+        { "id": "completed", "description": "The queue was correctly prioritized and coordinated." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-008",
+      "title": "Finance Shared Folder Opens an Obsolete Server Path",
+      "difficulty": "beginner",
+      "category": "Servers, Virtualization & Storage",
+      "skills": ["file-service diagnosis", "namespace mapping", "permission safety", "storage verification"],
+      "estimatedDurationMinutes": 25,
+      "description": "Ravi's Finance shared-drive shortcut fails with ‘network path not found.’ Other Finance users can reach the current shared folder.",
+      "assignedBy": { "npcRole": "Infrastructure Support Lead", "message": "Restore Ravi's approved file access without changing permissions unless the evidence requires it." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "serverPlatform": "Windows Server file services", "storagePlatform": "DFS namespace", "affectedService": "Finance shared folder" },
+      "initialState": { "investigated": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "ticket",
+      "nodes": [
+        { "id": "ticket", "type": "investigation", "prompt": "How should the shared-folder failure be isolated?", "evidence": ["Ravi's shortcut reports that the network path cannot be found; his internet and intranet access are normal."], "options": [
+          { "id": "A", "text": "Compare Ravi's mapped path with the approved namespace, test name resolution, and check his authorized group.", "feedback": "The checks separate path, server and authorization causes.", "score": 8, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "storage-evidence" },
+          { "id": "B", "text": "Test the approved path from a support account, then compare Ravi's mapping and access token.", "feedback": "This valid comparison takes slightly longer but reaches the same evidence.", "score": 4, "timeCostMinutes": 10, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "storage-evidence" },
+          { "id": "C", "text": "Inventory every mapped drive on Ravi's device before checking the failed Finance path.", "feedback": "The inventory is inefficient but still reveals the obsolete mapping.", "score": -1, "timeCostMinutes": 15, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "storage-evidence" }
+        ] },
+        { "id": "storage-evidence", "type": "diagnosis", "prompt": "What is the root cause?", "evidence": ["Ravi's shortcut points to \\files-old\\finance, a retired server alias.", "The approved \\corp.example\\shares\\finance namespace is healthy and has ample capacity.", "Ravi remains in the authorized Finance-ReadWrite group."], "options": [
+          { "id": "A", "text": "Ravi has a stale shortcut to the retired alias; server health and permissions are valid.", "feedback": "The path comparison and group check support this diagnosis.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "The Finance volume is full and needs emergency expansion.", "feedback": "The current namespace reports healthy capacity and works for other users.", "score": -5, "timeCostMinutes": 4, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Grant Ravi full control at the share root to bypass the error.", "feedback": "The error is an obsolete path, and broad permission changes would create unnecessary access.", "score": -10, "timeCostMinutes": 3, "stressChange": 3, "reputationChange": -4, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Choose the appropriate fix.", "evidence": [], "options": [
+          { "id": "A", "text": "Remove the obsolete shortcut and apply the approved DFS mapping through the managed drive policy.", "feedback": "The supported namespace is restored without modifying authorization.", "score": 10, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Create a local hosts-file entry that points files-old to the new server.", "feedback": "This unmanaged workaround hides the obsolete path and can break future file-service changes.", "score": -6, "timeCostMinutes": 5, "stressChange": 2, "reputationChange": -2, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "Escalate to Infrastructure with the obsolete mapping, current namespace and authorization evidence when policy repair is unavailable.", "feedback": "The evidence supports a safe escalation without changing permissions or adding an unmanaged workaround.", "score": 3, "timeCostMinutes": 5, "stressChange": 0, "reputationChange": 1, "stateChanges": { "escalated": true }, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "How should file-service restoration be verified?", "evidence": [], "options": [
+          { "id": "A", "text": "Sign in fresh, confirm the approved mapping, and have Ravi create, save, reopen and delete a test file in his authorized folder.", "feedback": "The mapping and expected read/write permissions are verified end to end.", "score": 8, "timeCostMinutes": 6, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Confirm File Explorer shows the drive letter without opening a file.", "feedback": "A visible mapping does not prove usable storage access.", "score": 0, "timeCostMinutes": 1, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Test using an administrator account only.", "feedback": "Administrator access does not verify Ravi's least-privilege token.", "score": -4, "timeCostMinutes": 3, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Complete the shared-folder ticket.", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm access with Ravi and document the obsolete path, policy mapping and user-context file test.", "feedback": "The closure records the safe fix and least-privilege verification.", "score": 6, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Tell Ravi the new path but omit the stale mapping and verification details.", "feedback": "The user is informed, but the support record is incomplete.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close when the drive letter appears, without Ravi's confirmation.", "feedback": "User-context access and file operations were not confirmed.", "score": -4, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The ticket is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The obsolete mapping was replaced with the approved namespace and Ravi's authorized file operations were verified.", "requiredState": { "investigated": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 3, "teamTrust": 2 } },
+        { "id": "escalated", "type": "escalated", "description": "Infrastructure received the path and authorization evidence for further work.", "requiredState": { "escalated": true }, "rewards": { "reputation": 0, "teamTrust": 1 } },
+        { "id": "partial_success", "type": "partial_success", "description": "The mapping changed, but user-context storage verification is incomplete.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "teamTrust": 0 } },
+        { "id": "failure", "type": "failure", "description": "The shared-folder issue was not safely corrected and verified.", "requiredState": {}, "rewards": { "reputation": -2, "teamTrust": -1 } }
+      ],
+      "rootCause": "Ravi's workstation retained a shortcut to a retired file-server alias instead of the supported DFS namespace; his authorization and the current storage service were healthy.",
+      "technicalExplanation": "Compare the failing path with the authoritative namespace and verify user authorization before changing permissions. Correct stale mappings through managed policy, then test real read/write operations under the affected user's token.",
+      "scenarioType": "file_service_incident",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "The stale mapping was isolated and corrected without permission changes, with full user-context verification.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 40, "maxTotalTimeMinutes": 28 },
+        { "id": "efficient", "description": "The approved namespace was restored and adequately verified.", "minTotalScore": 30, "maxTotalTimeMinutes": 42 },
+        { "id": "completed", "description": "The shared folder was restored and verified." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-009",
+      "title": "Managed Laptop Is Marked Noncompliant After TPM Service",
+      "difficulty": "beginner",
+      "category": "Cloud & Endpoint Management",
+      "skills": ["endpoint compliance", "BitLocker escrow", "TPM change handling", "management sync"],
+      "estimatedDurationMinutes": 35,
+      "description": "Nadia's repaired laptop is encrypted and usable, but Intune marks it noncompliant and blocks corporate apps. The TPM was replaced by an authorized repair vendor yesterday.",
+      "assignedBy": { "npcRole": "Endpoint Management Lead", "message": "Restore compliance without weakening encryption or bypassing Conditional Access." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "deviceType": "Managed laptop", "managementPlatform": "Microsoft Intune", "securityPlatform": "BitLocker and Conditional Access", "affectedService": "Managed device compliance" },
+      "initialState": { "investigated": false, "scopeConfirmed": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "ticket",
+      "nodes": [
+        { "id": "ticket", "type": "investigation", "prompt": "Which evidence should be gathered?", "evidence": ["Conditional Access says the device is not compliant; Nadia can still sign in locally."], "options": [
+          { "id": "A", "text": "Review the Intune compliance reason, BitLocker status, recovery-key escrow state and repair record.", "feedback": "The checks connect the management signal to the authorized hardware change.", "score": 8, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "compliance-evidence" },
+          { "id": "B", "text": "Compare local encryption and TPM health with Intune, then verify the vendor repair record.", "feedback": "This is a valid but slightly slower evidence path.", "score": 4, "timeCostMinutes": 11, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "compliance-evidence" },
+          { "id": "C", "text": "Export the entire device diagnostic bundle before opening the specific compliance reason.", "feedback": "The broad export is inefficient but eventually contains the relevant status.", "score": -1, "timeCostMinutes": 18, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "compliance-evidence" }
+        ] },
+        { "id": "compliance-evidence", "type": "diagnosis", "prompt": "What caused noncompliance?", "evidence": ["BitLocker encryption is on and protection is active.", "Intune reports ‘Recovery key not escrowed after TPM change.’", "The device ID and authorized repair record match; no other compliance rules are failing."], "options": [
+          { "id": "A", "text": "The TPM replacement invalidated the previous escrow relationship; the current recovery key must be securely re-escrowed.", "feedback": "The diagnosis matches the single failed rule and repair history.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true, "scopeConfirmed": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "Encryption is disabled and the disk must be reformatted.", "feedback": "Local status shows encryption and protection are active.", "score": -6, "timeCostMinutes": 4, "stressChange": 2, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Conditional Access should be disabled for all users until this device syncs.", "feedback": "Tenant-wide policy bypass is disproportionate and unauthorized.", "score": -10, "timeCostMinutes": 2, "stressChange": 3, "reputationChange": -4, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Select the compliant remediation.", "evidence": [], "options": [
+          { "id": "A", "text": "Use the managed BitLocker escrow action, trigger an Intune sync, and retain encryption protection throughout.", "feedback": "The recovery key is secured through the approved platform without weakening controls.", "score": 10, "timeCostMinutes": 8, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true }, "availableWhen": { "scopeConfirmed": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Suspend BitLocker indefinitely so the compliance check stops blocking the device.", "feedback": "Suspending protection does not fix escrow and weakens the endpoint.", "score": -8, "timeCostMinutes": 4, "stressChange": 2, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "Escalate to Endpoint Management with the repair record, encryption status and failed escrow rule when the managed action is unavailable.", "feedback": "The evidence-backed escalation preserves encryption and avoids destructive re-enrollment.", "score": 3, "timeCostMinutes": 7, "stressChange": 0, "reputationChange": 1, "stateChanges": { "escalated": true }, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "How should endpoint compliance be verified?", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm a new recovery key escrow timestamp, successful Intune sync, compliant state and restored app access.", "feedback": "The security artifact, management status and user service are all verified.", "score": 8, "timeCostMinutes": 8, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Confirm the Company Portal sync button completed, without checking compliance or escrow.", "feedback": "A completed sync action does not prove the failed rule cleared.", "score": 0, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Ask Nadia to keep retrying apps until one opens.", "feedback": "Repeated retries do not verify the management and security state.", "score": -4, "timeCostMinutes": 5, "stressChange": 2, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Close the endpoint ticket.", "evidence": [], "options": [
+          { "id": "A", "text": "Confirm app access with Nadia and document the repair, escrow timestamp, compliance sync and retained encryption.", "feedback": "The closure proves security controls remained intact throughout the repair.", "score": 6, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Tell Nadia the device is compliant but omit the TPM and key-escrow details.", "feedback": "The user is notified, but the security and repair audit trail is incomplete.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close as soon as Intune changes to compliant, without testing the blocked apps.", "feedback": "The original user impact still needs functional confirmation.", "score": -3, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The ticket is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The recovery key was securely re-escrowed and device compliance and application access were verified without weakening encryption.", "requiredState": { "investigated": true, "scopeConfirmed": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 4, "teamTrust": 3 } },
+        { "id": "escalated", "type": "escalated", "description": "Endpoint Management received the repair and compliance evidence for further action.", "requiredState": { "escalated": true }, "rewards": { "reputation": 1, "teamTrust": 1 } },
+        { "id": "partial_success", "type": "partial_success", "description": "An escrow action was attempted, but complete compliance or application verification is missing.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "teamTrust": 0 } },
+        { "id": "failure", "type": "failure", "description": "The device was not safely returned to a verified compliant state.", "requiredState": {}, "rewards": { "reputation": -3, "teamTrust": -2 } }
+      ],
+      "rootCause": "The authorized TPM replacement caused Intune to require a fresh BitLocker recovery-key escrow; encryption itself remained active and healthy.",
+      "technicalExplanation": "Read the exact compliance failure and correlate it with the device repair record. Re-escrow the current recovery key through the managed platform, preserve encryption and Conditional Access, then verify escrow time, device compliance and the previously blocked application path.",
+      "scenarioType": "endpoint_compliance_incident",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "Compliance was restored efficiently with encryption continuously protected and fully verified.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 40, "maxTotalTimeMinutes": 38 },
+        { "id": "efficient", "description": "The recovery key was safely escrowed and compliance was verified.", "minTotalScore": 30, "maxTotalTimeMinutes": 52 },
+        { "id": "completed", "description": "The endpoint returned to a verified compliant state." }
+      ], "nonSuccessTier": "not_completed" }
+    },
+    {
+      "id": "IT-WORK-B-010",
+      "title": "Nightly Maintenance Automation Stops Running",
+      "difficulty": "beginner",
+      "category": "Scripting, Monitoring & Automation",
+      "skills": ["scheduled-task diagnosis", "service identity", "monitoring validation", "safe automation recovery"],
+      "estimatedDurationMinutes": 30,
+      "description": "The endpoint maintenance dashboard shows that last night's approved cleanup task failed on 42 lab PCs. No storage has been cleaned since Friday.",
+      "assignedBy": { "npcRole": "IT Operations Lead", "message": "Restore the approved automation without embedding credentials or disabling monitoring controls." },
+      "environment": { "operatingSystem": "Windows 11 Enterprise", "automationPlatform": "PowerShell scheduled task", "monitoringPlatform": "Northstar Operations Monitor", "identityPlatform": "Active Directory gMSA", "affectedService": "Endpoint maintenance automation" },
+      "initialState": { "investigated": false, "rootCauseIdentified": false, "remediationApplied": false, "verificationPassed": false, "userNotified": false, "escalated": false, "riskyActionTaken": false },
+      "startNodeId": "alert",
+      "nodes": [
+        { "id": "alert", "type": "investigation", "prompt": "Which checks should follow the monitoring alert?", "evidence": ["The monitor reports 42 identical task failures beginning after Saturday's policy refresh."], "options": [
+          { "id": "A", "text": "Review the task result, event logs, recent policy changes and the managed service account health.", "feedback": "The investigation targets the shared failure boundary and preserves the automation context.", "score": 8, "timeCostMinutes": 7, "stressChange": -1, "reputationChange": 1, "stateChanges": { "investigated": true }, "nextNodeId": "automation-evidence" },
+          { "id": "B", "text": "Run the script manually in a test device, then compare its identity and policy with the scheduled task.", "feedback": "The controlled test is valid but takes longer before reviewing the central failure event.", "score": 4, "timeCostMinutes": 11, "stressChange": 0, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "automation-evidence" },
+          { "id": "C", "text": "Read the complete script line by line before checking the identical task error on all devices.", "feedback": "The code review is inefficient for a simultaneous post-policy failure, but the later checks still reveal the cause.", "score": -1, "timeCostMinutes": 18, "stressChange": 1, "reputationChange": 0, "stateChanges": { "investigated": true }, "nextNodeId": "automation-evidence" }
+        ] },
+        { "id": "automation-evidence", "type": "diagnosis", "prompt": "What explains the failed automation?", "evidence": ["Task Scheduler reports logon failure 1385 for the gMSA identity.", "The script succeeds in audit-only mode under an authorized test account.", "Saturday's policy refresh removed the maintenance gMSA group from ‘Log on as a batch job.’"], "options": [
+          { "id": "A", "text": "The policy refresh removed the gMSA's required batch-logon right; the script itself is healthy.", "feedback": "The shared timing, event code and audit-only run support this diagnosis.", "score": 10, "timeCostMinutes": 3, "stressChange": -1, "reputationChange": 2, "stateChanges": { "rootCauseIdentified": true }, "nextNodeId": "remediation" },
+          { "id": "B", "text": "The PowerShell script is corrupt and should be rewritten immediately.", "feedback": "The controlled audit-only run shows the script can execute successfully.", "score": -5, "timeCostMinutes": 5, "stressChange": 1, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "remediation" },
+          { "id": "C", "text": "Store a domain administrator password in the task so logon always succeeds.", "feedback": "Embedded privileged credentials are a severe security violation and unnecessary for a gMSA.", "score": -10, "timeCostMinutes": 3, "stressChange": 3, "reputationChange": -4, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "remediation" }
+        ] },
+        { "id": "remediation", "type": "implementation", "prompt": "Choose the safe automation repair.", "evidence": [], "options": [
+          { "id": "A", "text": "Restore the approved gMSA group in the scoped batch-logon policy, refresh one pilot device, and leave the script unchanged.", "feedback": "The least-privilege service identity regains only the right required by the approved automation.", "score": 10, "timeCostMinutes": 8, "stressChange": -1, "reputationChange": 2, "stateChanges": { "remediationApplied": true }, "nextNodeId": "verification" },
+          { "id": "B", "text": "Configure the task to run as SYSTEM on every endpoint without a change review.", "feedback": "Changing to a more privileged identity expands risk and bypasses the approved design.", "score": -7, "timeCostMinutes": 6, "stressChange": 2, "reputationChange": -3, "stateChanges": { "riskyActionTaken": true }, "nextNodeId": "verification" },
+          { "id": "C", "text": "Escalate to the policy owner with the 1385 events, affected scope and successful audit-only run.", "feedback": "The escalation is safe and actionable, although the maintenance control remains unavailable.", "score": 3, "timeCostMinutes": 7, "stressChange": 0, "reputationChange": 1, "stateChanges": { "escalated": true }, "nextNodeId": "verification" }
+        ] },
+        { "id": "verification", "type": "verification", "prompt": "How should the automation repair be proven before broad rollout?", "evidence": [], "options": [
+          { "id": "A", "text": "Run audit-only and normal modes on a pilot, confirm task result and logs, then roll out and verify monitoring clears for the fleet.", "feedback": "The staged test validates behavior, identity and monitoring before and after rollout.", "score": 8, "timeCostMinutes": 8, "stressChange": -1, "reputationChange": 2, "stateChanges": { "verificationPassed": true }, "nextNodeId": "closure" },
+          { "id": "B", "text": "Confirm the pilot task status says Ready without executing it.", "feedback": "A Ready state does not prove the identity can run or the script behaves correctly.", "score": 0, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": -1, "stateChanges": {}, "nextNodeId": "closure" },
+          { "id": "C", "text": "Roll out immediately and wait for tomorrow's alert report.", "feedback": "A fleet-wide unverified change delays failure detection and increases impact.", "score": -4, "timeCostMinutes": 3, "stressChange": 2, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "closure" }
+        ] },
+        { "id": "closure", "type": "communication", "prompt": "Complete the operations record.", "evidence": [], "options": [
+          { "id": "A", "text": "Document the policy regression, pilot evidence, rollout scope and monitoring recovery, then notify IT Operations.", "feedback": "The automation and its monitoring control now have a complete operational record.", "score": 6, "timeCostMinutes": 4, "stressChange": -1, "reputationChange": 2, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "B", "text": "Tell Operations that the task is running but omit the policy cause and pilot results.", "feedback": "Stakeholders are informed, but the change and regression record is incomplete.", "score": 1, "timeCostMinutes": 2, "stressChange": 0, "reputationChange": 0, "stateChanges": { "userNotified": true }, "nextNodeId": "resolve" },
+          { "id": "C", "text": "Close the alert automatically when the pilot succeeds.", "feedback": "Fleet verification and an operational handoff are still required.", "score": -4, "timeCostMinutes": 1, "stressChange": 1, "reputationChange": -2, "stateChanges": {}, "nextNodeId": "resolve" }
+        ] },
+        { "id": "resolve", "type": "outcome", "prompt": "The automation ticket is being evaluated.", "evidence": [], "outcomeSelection": { "strategy": "firstMatchingRequiredState", "priority": ["success", "escalated", "partial_success", "failure"] } }
+      ],
+      "outcomes": [
+        { "id": "success", "type": "success", "description": "The scoped service-identity policy was restored and the automation and monitoring were verified through a staged rollout.", "requiredState": { "investigated": true, "rootCauseIdentified": true, "remediationApplied": true, "verificationPassed": true, "userNotified": true }, "rewards": { "reputation": 4, "teamTrust": 3 } },
+        { "id": "escalated", "type": "escalated", "description": "IT Operations received the task, identity and policy evidence for escalation.", "requiredState": { "escalated": true }, "rewards": { "reputation": 1, "teamTrust": 1 } },
+        { "id": "partial_success", "type": "partial_success", "description": "The policy was changed, but staged execution or fleet monitoring verification is incomplete.", "requiredState": { "remediationApplied": true }, "rewards": { "reputation": 1, "teamTrust": 0 } },
+        { "id": "failure", "type": "failure", "description": "The maintenance automation was not safely restored and verified.", "requiredState": {}, "rewards": { "reputation": -3, "teamTrust": -2 } }
+      ],
+      "rootCause": "A policy refresh removed the maintenance gMSA group from the scoped ‘Log on as a batch job’ assignment, causing every scheduled task to fail authentication while the script remained healthy.",
+      "technicalExplanation": "Correlate simultaneous failures with identity events and policy changes before rewriting code. Restore the least-privilege gMSA right through the approved scoped policy, validate on a pilot in audit and normal modes, then verify fleet monitoring and document the regression.",
+      "scenarioType": "automation_failure",
+      "completionAssessment": { "serverOnly": true, "appliesWhenOutcome": "success", "evaluationOrder": ["excellent", "efficient", "completed"], "tiers": [
+        { "id": "excellent", "description": "The shared identity-policy cause was repaired safely with staged automation and monitoring validation.", "requiredState": { "riskyActionTaken": false }, "minTotalScore": 40, "maxTotalTimeMinutes": 34 },
+        { "id": "efficient", "description": "The approved automation was restored and verified with limited rework.", "minTotalScore": 30, "maxTotalTimeMinutes": 50 },
+        { "id": "completed", "description": "The maintenance automation was safely restored and verified." }
+      ], "nonSuccessTier": "not_completed" }
+    }
+  ]
+}

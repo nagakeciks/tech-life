@@ -24,6 +24,7 @@ function stateMatches(actual: ScenarioState, required: ScenarioState | undefined
 function assignmentView(scenario: ScenarioDefinition): SafeAssignment {
   return {
     id: scenario.id,
+    careerTrack: scenario.careerTrack,
     title: scenario.title,
     difficulty: scenario.difficulty,
     category: scenario.category,
@@ -168,6 +169,15 @@ const MILESTONE_LABELS: Record<string, string> = {
   qualityChecksPassed: 'Quality checks completed',
   handoffComplete: 'Engineering handoff completed',
   escalated: 'Issue escalated with evidence',
+  remediationApplied: 'Corrective action applied',
+  verificationPassed: 'Service restoration verified',
+  userNotified: 'User and ticket closure completed',
+  dataProtected: 'User data protected',
+  scopeConfirmed: 'Incident scope confirmed',
+  authorizationVerified: 'Authorization and least privilege verified',
+  contained: 'Security threat contained',
+  prioritySet: 'Impact and urgency priority established',
+  riskyActionTaken: 'Risky action recorded',
 };
 
 export function toSafeView(scenario: ScenarioDefinition, session: ScenarioSessionRecord): SafeScenarioView {

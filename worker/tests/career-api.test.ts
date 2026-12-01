@@ -263,10 +263,10 @@ describe('Phase 5 career HTTP API', () => {
     expect(lab.status).toBe(201);
   });
 
-  it('allows .NET employment to start normal work and blocks IT Support from unrelated scenarios', async () => {
-    for (const [vacancyId, expectedStatus, expectedCode] of [
-      ['nexa-junior-dotnet-001', 201, undefined],
-      ['northstar-it-support-001', 403, 'WORK_TRACK_UNAVAILABLE'],
+  it('allows both supported employments to start only their trusted career-track work', async () => {
+    for (const [vacancyId, expectedTrack, unrelatedScenarioId] of [
+      ['nexa-junior-dotnet-001', 'dotnet-developer', 'IT-WORK-B-001'],
+      ['northstar-it-support-001', 'it-support', 'NET-WORK-B-001'],
     ] as const) {
       const { call } = fixture();
       const created = await apply(call, vacancyId);
@@ -277,6 +277,7 @@ describe('Phase 5 career HTTP API', () => {
       await call(request(`/api/job-offers/${application.offer.id}/accept`, 'POST', {}, created.cookie));
       const deliveryResponse = await call(request('/api/career-assignment', 'GET', undefined, created.cookie), { enforceEmployment: true });
       const delivery = (await json(deliveryResponse)).data;
+      expect(delivery.assignment).toMatchObject({ careerTrack: expectedTrack });
       if (delivery.record) {
         await call(request(`/api/career-assignments/${delivery.record.id}/accept`, 'POST', {}, created.cookie), { enforceEmployment: true });
       }
@@ -284,8 +285,12 @@ describe('Phase 5 career HTTP API', () => {
       const start = await call(request('/api/scenario-sessions', 'POST', { scenarioId }, created.cookie), {
         enforceEmployment: true,
       });
-      expect(start.status).toBe(expectedStatus);
-      if (expectedCode) expect(await json(start)).toMatchObject({ error: { code: expectedCode } });
+      expect(start.status).toBe(201);
+      const unrelated = await call(request('/api/scenario-sessions', 'POST', { scenarioId: unrelatedScenarioId }, created.cookie), {
+        enforceEmployment: true,
+      });
+      expect(unrelated.status).toBe(403);
+      expect(await json(unrelated)).toMatchObject({ error: { code: 'ASSIGNMENT_NOT_ACCEPTED' } });
     }
   });
 });

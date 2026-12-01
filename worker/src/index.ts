@@ -122,7 +122,10 @@ export async function handleRequest(
         if (employment || applications.length || rewards.length || assignmentRecords.length || sessions.length || (calendar?.dayIndex ?? 0) !== 0) {
           throw new ApiError(409, 'WFH QA fixtures require a pristine disposable identity. Existing player progress was not changed.', 'QA_FIXTURE_NOT_PRISTINE');
         }
-        const profile = await careers.createDevelopmentEmployment(ownerSessionId);
+        const profile = await careers.createDevelopmentEmployment(
+          ownerSessionId,
+          url.searchParams.get('vacancyId') ?? 'nexa-junior-dotnet-001',
+        );
         result = { fixtureOwnerSessionId: ownerSessionId, profile, assignment: await assignments.currentOrDeliver(ownerSessionId) };
         status = 201;
       } else if (request.method === 'POST' && url.pathname === '/api/dev/assignment-offers') {
@@ -244,10 +247,7 @@ export async function handleRequest(
         let employment: Awaited<ReturnType<CareerStore['getCurrentEmployment']>> = undefined;
         if (config.enforceEmployment && !developmentBypass) {
           employment = await careerStore.getCurrentEmployment(ownerSessionId);
-          if (!employment) throw new ApiError(403, 'Accept a .NET Developer job offer before starting normal daily-work assignments.', 'EMPLOYMENT_REQUIRED');
-          if (employment.trackId !== 'dotnet-developer') {
-            throw new ApiError(403, 'Dedicated IT Support daily-work assignments are not available yet. .NET assignments are not available for this role.', 'WORK_TRACK_UNAVAILABLE');
-          }
+          if (!employment) throw new ApiError(403, 'Accept an eligible job offer before starting normal daily-work assignments.', 'EMPLOYMENT_REQUIRED');
         }
         employment ??= developmentBypass ? undefined : await careerStore.getCurrentEmployment(ownerSessionId);
         const careerAssignment = config.enforceEmployment && !developmentBypass

@@ -7,12 +7,25 @@ const errors = [];
 const warnings = [];
 const compositeQuestionKeys = new Set();
 const compositeScenarioIds = new Set();
-const scenarioSkillCategories = new Set([
-  'C# and .NET', 'Async and Concurrency', 'Performance and Memory', 'Testing',
-  'ASP.NET Core', 'API Integration', 'Background Services', 'Caching and Performance',
-  'Resilience', 'Security', 'Security and Authentication',
-  'Database and EF Core', 'Entity Framework Core', 'SQL Server and Data Access',
-  'Software Development Operations', 'Deployment and Configuration', 'Observability',
+const scenarioSkillCategories = new Map([
+  ['dotnet-developer', new Set([
+    'C# and .NET', 'Async and Concurrency', 'Performance and Memory', 'Testing',
+    'ASP.NET Core', 'API Integration', 'Background Services', 'Caching and Performance',
+    'Resilience', 'Security', 'Security and Authentication',
+    'Database and EF Core', 'Entity Framework Core', 'SQL Server and Data Access',
+    'Software Development Operations', 'Deployment and Configuration', 'Observability',
+  ])],
+  ['it-support', new Set([
+    'Hardware & Peripherals', 'Operating Systems & Troubleshooting', 'Networking & Connectivity',
+    'Identity & Access Management', 'Microsoft 365 & Collaboration', 'Security & Incident Response',
+    'IT Service Management & Troubleshooting', 'Servers, Virtualization & Storage',
+    'Cloud & Endpoint Management', 'Scripting, Monitoring & Automation',
+  ])],
+]);
+const itSupportEnvironmentKeys = new Set([
+  'operatingSystem', 'deviceType', 'networkEnvironment', 'managementPlatform', 'affectedService',
+  'identityPlatform', 'collaborationService', 'serviceDesk', 'serverPlatform', 'storagePlatform',
+  'automationPlatform', 'monitoringPlatform', 'securityPlatform',
 ]);
 
 function fail(location, message) {
@@ -167,6 +180,7 @@ function validateScenarioFile(relativePath, scenarioSummaries) {
   requireString(data.schemaVersion, `${relativePath}.schemaVersion`);
   requireCondition(data.contentType === 'work_scenarios', `${relativePath}.contentType`, 'expected work_scenarios');
   requireString(data.career, `${relativePath}.career`);
+  requireCondition(scenarioSkillCategories.has(data.career), `${relativePath}.career`, `unsupported career track ${String(data.career)}`);
   requireCondition(isObject(data.batch), `${relativePath}.batch`, 'expected an object');
   requireCondition(isObject(data.scenarioEngine), `${relativePath}.scenarioEngine`, 'expected an object');
   requireCondition(Array.isArray(data.scenarios), `${relativePath}.scenarios`, 'expected an array');
@@ -201,7 +215,8 @@ function validateScenarioFile(relativePath, scenarioSummaries) {
     compositeScenarioIds.add(scenario.id);
     requireString(scenario.title, `${location}.title`);
     requireString(scenario.category, `${location}.category`);
-    requireCondition(scenarioSkillCategories.has(scenario.category), `${location}.category`, `no technical skill mapping for ${String(scenario.category)}`);
+    requireCondition(scenarioSkillCategories.get(data.career)?.has(scenario.category), `${location}.category`,
+      `no ${String(data.career)} technical skill mapping for ${String(scenario.category)}`);
     requireString(scenario.scenarioType, `${location}.scenarioType`);
     requireCondition(['beginner', 'intermediate', 'advanced'].includes(scenario.difficulty), `${location}.difficulty`, `unsupported value ${String(scenario.difficulty)}`);
     requireCondition(Array.isArray(scenario.skills) && scenario.skills.every((skill) => typeof skill === 'string' && skill.length > 0), `${location}.skills`, 'expected non-empty string entries');
@@ -211,7 +226,17 @@ function validateScenarioFile(relativePath, scenarioSummaries) {
     requireString(scenario.assignedBy?.npcRole, `${location}.assignedBy.npcRole`);
     requireString(scenario.assignedBy?.message, `${location}.assignedBy.message`);
     requireCondition(isObject(scenario.environment), `${location}.environment`, 'expected an object');
-    for (const key of ['framework', 'applicationType', 'database']) requireString(scenario.environment?.[key], `${location}.environment.${key}`);
+    if (data.career === 'dotnet-developer') {
+      for (const key of ['framework', 'applicationType', 'database']) requireString(scenario.environment?.[key], `${location}.environment.${key}`);
+    } else if (data.career === 'it-support') {
+      const environmentEntries = Object.entries(scenario.environment ?? {});
+      requireCondition(environmentEntries.length >= 3, `${location}.environment`, 'IT Support scenarios require at least three relevant environment fields');
+      requireString(scenario.environment?.affectedService, `${location}.environment.affectedService`);
+      for (const [key, value] of environmentEntries) {
+        requireCondition(itSupportEnvironmentKeys.has(key), `${location}.environment.${key}`, 'unsupported IT Support environment field');
+        requireString(value, `${location}.environment.${key}`);
+      }
+    }
     requireCondition(isObject(scenario.initialState), `${location}.initialState`, 'expected an object');
     const stateKeys = new Set(Object.keys(scenario.initialState ?? {}));
     for (const [key, value] of Object.entries(scenario.initialState ?? {})) requireCondition(typeof value === 'boolean', `${location}.initialState.${key}`, 'expected a boolean');
@@ -254,6 +279,13 @@ function validateScenarioFile(relativePath, scenarioSummaries) {
         for (const [key, value] of Object.entries(option.stateChanges ?? {})) {
           requireCondition(stateKeys.has(key), `${optionLocation}.stateChanges.${key}`, 'state key is not declared by initialState');
           requireCondition(typeof value === 'boolean', `${optionLocation}.stateChanges.${key}`, 'expected a boolean');
+        }
+        if (option.availableWhen !== undefined) {
+          requireCondition(isObject(option.availableWhen), `${optionLocation}.availableWhen`, 'expected an object');
+          for (const [key, value] of Object.entries(option.availableWhen ?? {})) {
+            requireCondition(stateKeys.has(key), `${optionLocation}.availableWhen.${key}`, 'state key is not declared by initialState');
+            requireCondition(typeof value === 'boolean', `${optionLocation}.availableWhen.${key}`, 'expected a boolean');
+          }
         }
         requireString(option.nextNodeId, `${optionLocation}.nextNodeId`);
       }
@@ -328,6 +360,8 @@ function validateScenarioFile(relativePath, scenarioSummaries) {
   if (isObject(data.batch) && Number.isInteger(data.batch.start) && Number.isInteger(data.batch.end)) {
     const declaredCount = data.batch.end - data.batch.start + 1;
     requireCondition(declaredCount === data.scenarios.length, `${relativePath}.batch`, `declares ${declaredCount} scenarios but found ${data.scenarios.length}`);
+    requireCondition(['beginner', 'intermediate', 'advanced'].includes(data.batch.difficulty), `${relativePath}.batch.difficulty`, 'unsupported batch difficulty');
+    requireCondition(data.scenarios.every((scenario) => scenario.difficulty === data.batch.difficulty), `${relativePath}.batch.difficulty`, 'does not match every scenario difficulty');
   }
   scenarioSummaries.push({
     file: relativePath,

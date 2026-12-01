@@ -1,19 +1,21 @@
 import beginnerPack1 from '../../Work_Scenarios/tech_life_dotnet_work_scenarios_beginner_001_010.json';
 import beginnerPack2 from '../../Work_Scenarios/tech_life_dotnet_work_scenarios_beginner_011_040.json';
 import intermediatePack from '../../Work_Scenarios/tech_life_dotnet_work_scenarios_intermediate_001_040.json';
-import type { SafeAssignment, ScenarioDefinition, ScenarioNode, ScenarioState } from './types';
+import itSupportBeginnerPack from '../../Work_Scenarios/tech_life_it_support_work_scenarios_beginner_001_010.json';
+import type { SafeAssignment, ScenarioCareerTrack, ScenarioDefinition, ScenarioNode, ScenarioState } from './types';
 
 const SUPPORTED_NODE_TYPES = new Set([
   'investigation', 'diagnosis', 'implementation', 'verification', 'communication', 'outcome',
 ]);
-type PartialScenarioDefinition = Omit<ScenarioDefinition, 'scenarioType' | 'completionAssessment'> & {
+type PartialScenarioDefinition = Omit<ScenarioDefinition, 'careerTrack' | 'scenarioType' | 'completionAssessment'> & {
   scenarioType?: string;
   completionAssessment?: ScenarioDefinition['completionAssessment'];
 };
 
-function normalizeDefinition(source: PartialScenarioDefinition): ScenarioDefinition {
+function normalizeDefinition(source: PartialScenarioDefinition, careerTrack: ScenarioCareerTrack): ScenarioDefinition {
   return {
     ...source,
+    careerTrack,
     scenarioType: source.scenarioType || 'general_maintenance',
     completionAssessment: source.completionAssessment ?? {
       serverOnly: true,
@@ -29,11 +31,21 @@ function normalizeDefinition(source: PartialScenarioDefinition): ScenarioDefinit
   };
 }
 
-const definitions = [
-  ...beginnerPack1.scenarios,
-  ...beginnerPack2.scenarios,
-  ...intermediatePack.scenarios,
-].map((scenario) => normalizeDefinition(scenario as unknown as PartialScenarioDefinition));
+interface TrustedScenarioPack {
+  career: string;
+  scenarios: unknown[];
+}
+
+const scenarioPacks: TrustedScenarioPack[] = [beginnerPack1, beginnerPack2, intermediatePack, itSupportBeginnerPack];
+const definitions = scenarioPacks.flatMap((pack) => {
+  if (pack.career !== 'dotnet-developer' && pack.career !== 'it-support') {
+    throw new Error(`Invalid trusted scenario pack career ${pack.career}.`);
+  }
+  return pack.scenarios.map((scenario) => normalizeDefinition(
+    scenario as PartialScenarioDefinition,
+    pack.career as ScenarioCareerTrack,
+  ));
+});
 
 function fail(scenarioId: string, message: string): never {
   throw new Error(`Invalid trusted scenario ${scenarioId}: ${message}`);
@@ -69,6 +81,9 @@ function assertAcyclic(scenario: ScenarioDefinition, nodes: ReadonlyMap<string, 
 
 export function validateScenarioDefinition(scenario: ScenarioDefinition): void {
   if (!scenario.id || !scenario.title || !scenario.description) fail(scenario.id || '<missing>', 'metadata is incomplete.');
+  if (scenario.careerTrack !== 'dotnet-developer' && scenario.careerTrack !== 'it-support') {
+    fail(scenario.id, `career track ${scenario.careerTrack} is unsupported.`);
+  }
   const stateKeys = Object.keys(scenario.initialState);
   if (stateKeys.length === 0 || Object.values(scenario.initialState).some((value) => typeof value !== 'boolean')) {
     fail(scenario.id, 'initialState must contain boolean fields.');
@@ -163,6 +178,7 @@ export function validateScenarioDefinition(scenario: ScenarioDefinition): void {
 function safeMetadata(scenario: ScenarioDefinition): SafeAssignment {
   return {
     id: scenario.id,
+    careerTrack: scenario.careerTrack,
     title: scenario.title,
     difficulty: scenario.difficulty,
     category: scenario.category,

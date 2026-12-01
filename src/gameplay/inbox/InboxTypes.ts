@@ -42,6 +42,7 @@ export interface InboxItem {
     title: string;
     category?: string;
     difficulty?: AssignmentDifficulty;
+    careerTrack?: 'dotnet-developer' | 'it-support';
     interviewTrackId?: 'dotnet-developer' | 'it-support';
     configurationId?: string;
     companyId?: string;

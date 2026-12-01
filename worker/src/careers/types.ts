@@ -114,6 +114,7 @@ export interface CareerProfileView {
   completedInterviews: number;
   workAvailability: {
     trackId?: InterviewTrackId;
+    workScenariosAvailable: boolean;
     dotnetScenariosAvailable: boolean;
     message: string;
   };

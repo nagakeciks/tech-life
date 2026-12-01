@@ -67,6 +67,7 @@ function assignmentFromItem(item: InboxItem): AssignmentSummary | undefined {
     title: content.title,
     category: content.category ?? 'General Engineering',
     difficulty: content.difficulty,
+    careerTrack: content.careerTrack,
     companyName: content.companyName,
     developmentBypass: content.developmentBypass,
     status: item.status === 'completed' ? 'completed' : 'accepted',

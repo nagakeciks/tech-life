@@ -1,5 +1,6 @@
 export interface SafeScenarioAssignment {
   id: string;
+  careerTrack: 'dotnet-developer' | 'it-support';
   title: string;
   difficulty: string;
   category: string;
@@ -25,6 +26,7 @@ export interface CareerAssignmentDelivery {
     employmentId: string;
     companyId: string;
     scenarioId: string;
+    careerTrack?: 'dotnet-developer' | 'it-support';
     difficulty: 'beginner' | 'intermediate';
     category: string;
     status: 'offered' | 'accepted' | 'in_progress' | 'completed' | 'not_completed' | 'cancelled';
@@ -38,8 +40,9 @@ export interface CareerAssignmentDelivery {
   };
   assignment?: SafeScenarioAssignment;
   progress: {
+    careerTrack?: 'dotnet-developer' | 'it-support';
     beginner: { completed: number; total: number; remaining: number };
-    intermediate: { completed: number; total: number; remaining: number; unlocked: boolean };
+    intermediate: { completed: number; total: number; remaining: number; unlocked: boolean; available: boolean };
     intermediateUnlock: { completed: number; required: number; unlocked: boolean };
     currentAssignmentDifficulty?: 'beginner' | 'intermediate';
     remainingEligibleAssignments: number;

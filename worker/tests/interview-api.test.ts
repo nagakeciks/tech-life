@@ -125,7 +125,9 @@ describe('interview HTTP API security and persistence', () => {
       cookie,
     ), scenarioStore, {}, store);
     const answerPayload = await json(answered);
-    expect(JSON.stringify(answerPayload)).not.toContain('999');
+    expect(answerPayload.data).not.toHaveProperty('score');
+    expect(answerPayload.data).not.toHaveProperty('correct');
+    expect(answerPayload.data.attempt).not.toHaveProperty('score');
     expect(JSON.stringify(answerPayload)).not.toContain('correctAnswer');
     expect(answerPayload.data.attempt.answered).toBe(1);
   });

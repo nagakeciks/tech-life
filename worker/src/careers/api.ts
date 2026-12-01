@@ -2,6 +2,7 @@ import { ApiError } from '../api';
 import { getInterviewConfiguration } from '../interviews/catalog';
 import { getGameCompany } from '../interviews/companies';
 import { safeInterviewInvitation, toSafeInterviewSummary } from '../interviews/engine';
+import { listScenarioMetadata } from '../catalog';
 import type {
   InterviewAttemptRecord,
   InterviewInvitationRecord,
@@ -42,7 +43,7 @@ export class CareerApiService implements InterviewLifecycleObserver {
     const current = await this.store.getCurrentEmployment(ownerSessionId);
     if (current) return this.profile(ownerSessionId);
     const vacancy = getJobVacancy(vacancyId);
-    if (!vacancy || vacancy.trackId !== 'dotnet-developer') throw new Error('The WFH QA vacancy is unavailable.');
+    if (!vacancy) throw new Error('The WFH QA vacancy is unavailable.');
     const timestamp = this.now().toISOString();
     const applicationId = this.id();
     const invitationId = this.id();
@@ -282,17 +283,29 @@ export class CareerApiService implements InterviewLifecycleObserver {
     const history = await this.store.listEmployment(ownerSessionId);
     const attempts = await this.interviews.listAttempts(ownerSessionId, this.now().toISOString());
     const applications = await this.applications(ownerSessionId);
+    const workScenariosAvailable = employment
+      ? listScenarioMetadata().some((scenario) => scenario.careerTrack === employment.trackId)
+      : false;
     return {
       employmentStatus: employment ? 'employed' : 'unemployed',
       currentEmployment: employment ? this.safeEmployment(employment) : undefined,
       employmentHistory: history.map((item) => this.safeEmployment(item)),
       applications,
       completedInterviews: attempts.filter((attempt) => attempt.status === 'completed').length,
-      workAvailability: employment?.trackId === 'dotnet-developer'
-        ? { trackId: employment.trackId, dotnetScenariosAvailable: true, message: 'Existing .NET daily-work assignments are available through My Tasks.' }
-        : employment?.trackId === 'it-support'
-          ? { trackId: employment.trackId, dotnetScenariosAvailable: false, message: 'Dedicated IT Support daily-work assignments are not available yet. .NET assignments are not assigned to this role.' }
-          : { dotnetScenariosAvailable: false, message: 'Accept a .NET Developer offer to unlock the existing daily-work assignments.' },
+      workAvailability: employment
+        ? {
+          trackId: employment.trackId,
+          workScenariosAvailable,
+          dotnetScenariosAvailable: employment.trackId === 'dotnet-developer' && workScenariosAvailable,
+          message: workScenariosAvailable
+            ? `${employment.careerTrack} daily-work assignments are available through My Tasks.`
+            : `Dedicated ${employment.careerTrack} daily-work assignments are not available yet.`,
+        }
+        : {
+          workScenariosAvailable: false,
+          dotnetScenariosAvailable: false,
+          message: 'Accept an eligible job offer to unlock daily-work assignments.',
+        },
     };
   }
 

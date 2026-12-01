@@ -95,6 +95,7 @@ export interface CareerProfileView {
   completedInterviews: number;
   workAvailability: {
     trackId?: InterviewTrackId;
+    workScenariosAvailable: boolean;
     dotnetScenariosAvailable: boolean;
     message: string;
   };
@@ -102,7 +103,10 @@ export interface CareerProfileView {
 }
 
 export interface TechnicalSkillView {
-  id: 'csharp-dotnet' | 'aspnet-core' | 'database-ef-core' | 'devops';
+  id: 'csharp-dotnet' | 'aspnet-core' | 'database-ef-core' | 'devops'
+    | 'hardware-endpoints' | 'operating-systems-troubleshooting' | 'networking'
+    | 'identity-access' | 'microsoft-365-collaboration' | 'security-incident-response'
+    | 'it-operations-automation';
   name: string;
   xp: number;
   level: number;
@@ -153,6 +157,7 @@ export interface CareerProgressView {
   overallLevel: number;
   completedAssignments: number;
   skills: TechnicalSkillView[];
+  careerRelevantSkillIds: TechnicalSkillView['id'][];
   lifetimePerformance: PerformanceView;
   currentEmploymentPerformance?: PerformanceView;
   employmentPerformance: PerformanceView[];
@@ -160,8 +165,9 @@ export interface CareerProgressView {
   rewardPolicyVersion: string;
   availability: { rewardableTrack?: string; message: string };
   workProgress: {
+    careerTrack?: 'dotnet-developer' | 'it-support';
     beginner: { completed: number; total: number; remaining: number };
-    intermediate: { completed: number; total: number; remaining: number; unlocked: boolean };
+    intermediate: { completed: number; total: number; remaining: number; unlocked: boolean; available: boolean };
     intermediateUnlock: { completed: number; required: number; unlocked: boolean };
     currentAssignmentDifficulty?: 'beginner' | 'intermediate';
     remainingEligibleAssignments: number;

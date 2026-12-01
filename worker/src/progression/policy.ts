@@ -1,4 +1,5 @@
 import type { ScenarioDefinition, ScenarioSessionRecord } from '../types';
+import type { ScenarioCareerTrack } from '../types';
 import type { TechnicalSkillId, TechnicalSkillView } from './types';
 
 export const CAREER_REWARD_POLICY_VERSION = 'career-rewards-v1';
@@ -9,6 +10,13 @@ export const TECHNICAL_SKILLS: Record<TechnicalSkillId, { name: string }> = {
   'aspnet-core': { name: 'ASP.NET Core' },
   'database-ef-core': { name: 'Database / EF Core' },
   devops: { name: 'DevOps' },
+  'hardware-endpoints': { name: 'Hardware & Endpoints' },
+  'operating-systems-troubleshooting': { name: 'Operating Systems & Troubleshooting' },
+  networking: { name: 'Networking' },
+  'identity-access': { name: 'Identity & Access' },
+  'microsoft-365-collaboration': { name: 'Microsoft 365 & Collaboration' },
+  'security-incident-response': { name: 'Security & Incident Response' },
+  'it-operations-automation': { name: 'IT Operations & Automation' },
 };
 
 export const SCENARIO_CATEGORY_SKILLS: Record<string, TechnicalSkillId> = {
@@ -29,7 +37,29 @@ export const SCENARIO_CATEGORY_SKILLS: Record<string, TechnicalSkillId> = {
   'Software Development Operations': 'devops',
   'Deployment and Configuration': 'devops',
   Observability: 'devops',
+  'Hardware & Peripherals': 'hardware-endpoints',
+  'Operating Systems & Troubleshooting': 'operating-systems-troubleshooting',
+  'Networking & Connectivity': 'networking',
+  'Identity & Access Management': 'identity-access',
+  'Microsoft 365 & Collaboration': 'microsoft-365-collaboration',
+  'Security & Incident Response': 'security-incident-response',
+  'IT Service Management & Troubleshooting': 'it-operations-automation',
+  'Servers, Virtualization & Storage': 'it-operations-automation',
+  'Cloud & Endpoint Management': 'hardware-endpoints',
+  'Scripting, Monitoring & Automation': 'it-operations-automation',
 };
+
+export const CAREER_TRACK_SKILLS: Record<ScenarioCareerTrack, readonly TechnicalSkillId[]> = {
+  'dotnet-developer': ['csharp-dotnet', 'aspnet-core', 'database-ef-core', 'devops'],
+  'it-support': [
+    'hardware-endpoints', 'operating-systems-troubleshooting', 'networking', 'identity-access',
+    'microsoft-365-collaboration', 'security-incident-response', 'it-operations-automation',
+  ],
+};
+
+export function skillIdsForCareerTrack(track: ScenarioCareerTrack | undefined): readonly TechnicalSkillId[] {
+  return track ? CAREER_TRACK_SKILLS[track] : [];
+}
 
 export function skillForScenarioCategory(category: string): TechnicalSkillId | undefined {
   return SCENARIO_CATEGORY_SKILLS[category];
