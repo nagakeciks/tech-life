@@ -3,6 +3,7 @@ import beginnerPack2 from '../../Work_Scenarios/tech_life_dotnet_work_scenarios_
 import intermediatePack from '../../Work_Scenarios/tech_life_dotnet_work_scenarios_intermediate_001_040.json';
 import itSupportBeginnerPack from '../../Work_Scenarios/tech_life_it_support_work_scenarios_beginner_001_010.json';
 import itSupportBeginnerExpansionPack from '../../Work_Scenarios/tech_life_it_support_work_scenarios_beginner_011_040.json';
+import itSupportIntermediatePack from '../../Work_Scenarios/tech_life_it_support_work_scenarios_intermediate_001_040.json';
 import type { SafeAssignment, ScenarioCareerTrack, ScenarioDefinition, ScenarioNode, ScenarioState } from './types';
 
 const SUPPORTED_NODE_TYPES = new Set([
@@ -43,6 +44,7 @@ const scenarioPacks: TrustedScenarioPack[] = [
   intermediatePack,
   itSupportBeginnerPack,
   itSupportBeginnerExpansionPack,
+  itSupportIntermediatePack,
 ];
 const definitions = scenarioPacks.flatMap((pack) => {
   if (pack.career !== 'dotnet-developer' && pack.career !== 'it-support') {

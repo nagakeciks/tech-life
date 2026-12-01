@@ -87,6 +87,10 @@ describe('Phase 6.1 career reward policy', () => {
     expect(calculateCareerReward(intermediate, findCompletion(intermediate, 'excellent'))).toMatchObject({
       careerXp: 150, skillXp: 90, performanceRating: 100,
     });
+    const supportIntermediate = getScenario('IT-WORK-I-001')!;
+    expect(calculateCareerReward(supportIntermediate, findCompletion(supportIntermediate, 'excellent'))).toMatchObject({
+      careerXp: 150, skillId: 'hardware-endpoints', skillXp: 90, performanceRating: 100,
+    });
     expect(calculateCareerReward({ ...scenario, difficulty: 'advanced' }, excellent).careerXp).toBe(200);
   });
 
@@ -160,6 +164,29 @@ describe('authoritative reward processing', () => {
       'microsoft-365-collaboration': 60,
       'security-incident-response': 60,
       'it-operations-automation': 180,
+    });
+  });
+
+  it('awards the configured 1.5x multiplier and existing skills across all Intermediate IT Support categories', async () => {
+    const context = await fixture('it-support');
+    const intermediateByCategory = [
+      'IT-WORK-I-001', 'IT-WORK-I-005', 'IT-WORK-I-009', 'IT-WORK-I-013', 'IT-WORK-I-017',
+      'IT-WORK-I-021', 'IT-WORK-I-025', 'IT-WORK-I-029', 'IT-WORK-I-033', 'IT-WORK-I-037',
+    ];
+    for (const scenarioId of intermediateByCategory) {
+      const session = await addCompleted(context, scenarioId, 'excellent');
+      expect(await context.progression.processCompletedSession(OWNER, session.id)).toMatchObject({ careerXp: 150, skillXp: 90, performanceRating: 100 });
+    }
+    const dashboard = await context.progression.dashboard(OWNER);
+    expect(dashboard).toMatchObject({ totalXp: 1500, completedAssignments: 10 });
+    expect(Object.fromEntries(dashboard.skills.map((skill) => [skill.id, skill.xp]))).toMatchObject({
+      'hardware-endpoints': 180,
+      'operating-systems-troubleshooting': 90,
+      networking: 90,
+      'identity-access': 90,
+      'microsoft-365-collaboration': 90,
+      'security-incident-response': 90,
+      'it-operations-automation': 270,
     });
   });
 

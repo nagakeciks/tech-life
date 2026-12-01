@@ -81,6 +81,59 @@ describe('Phase 6.3.1 isolated WFH assignment acceptance', () => {
     });
   });
 
+  it('creates guarded trusted IT Support history and delivers Intermediate work for disposable QA', async () => {
+    const context = await fixture();
+    const disabled = await context.call(
+      '/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001&progress=intermediate',
+      'POST', undefined, { enforceEmployment: true },
+    );
+    expect(disabled.status).toBe(404);
+
+    const response = await context.call('/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001&progress=intermediate', 'POST');
+    expect(response.status).toBe(201);
+    expect((await response.json() as any).data).toMatchObject({
+      fixtureOwnerSessionId: OWNER,
+      seededProgress: { successfulBeginnerAssignments: 10, cancelledRotationRecords: 2 },
+      profile: { currentEmployment: { trackId: 'it-support' } },
+      assignment: {
+        state: 'offered',
+        assignment: { careerTrack: 'it-support', difficulty: 'intermediate' },
+        progress: {
+          beginner: { completed: 10, total: 40, remaining: 28 },
+          intermediate: { completed: 0, total: 40, remaining: 39, available: true, unlocked: true },
+          intermediateUnlock: { completed: 10, required: 10, unlocked: true },
+        },
+      },
+    });
+    expect(await context.scenarios.listHistory(OWNER)).toHaveLength(10);
+    expect(await context.rewards.list(OWNER)).toHaveLength(10);
+    expect(await context.assignments.list(OWNER)).toHaveLength(13);
+  });
+
+  it('targets a registered Intermediate support scenario only inside the guarded disposable fixture', async () => {
+    const context = await fixture();
+    const invalid = await context.call(
+      '/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001&progress=intermediate&scenarioId=NET-WORK-I-001',
+      'POST',
+    );
+    expect(invalid.status).toBe(400);
+    expect(await context.careers.getCurrentEmployment(OWNER)).toBeUndefined();
+
+    const response = await context.call(
+      '/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001&progress=intermediate&scenarioId=IT-WORK-I-021',
+      'POST',
+    );
+    expect(response.status).toBe(201);
+    expect((await response.json() as any).data).toMatchObject({
+      seededProgress: { targetedScenarioId: 'IT-WORK-I-021' },
+      assignment: {
+        state: 'offered',
+        assignment: { id: 'IT-WORK-I-021', careerTrack: 'it-support', difficulty: 'intermediate' },
+        progress: { intermediate: { unlocked: true } },
+      },
+    });
+  });
+
   it('continues and completes one trusted assignment across WFH-style close, scene switch, and reload boundaries', async () => {
     const context = await fixture();
     const seeded = (await (await context.call('/api/dev/wfh-qa-fixture', 'POST')).json() as any).data;

@@ -88,9 +88,9 @@ describe('scenario HTTP API', () => {
     const response = await handleRequest(new Request('http://local.test/api/scenarios'), new InMemoryScenarioSessionStore());
     const payload = await body(response);
     expect(response.status).toBe(200);
-    expect(payload.data).toHaveLength(120);
+    expect(payload.data).toHaveLength(160);
     expect(payload.data.map((item: any) => item.id)).toEqual(expect.arrayContaining([
-      'NET-WORK-B-040', 'NET-WORK-I-040', 'IT-WORK-B-001', 'IT-WORK-B-010',
+      'NET-WORK-B-040', 'NET-WORK-I-040', 'IT-WORK-B-001', 'IT-WORK-B-040', 'IT-WORK-I-001', 'IT-WORK-I-040',
     ]));
     for (const hidden of ['nodes', 'outcomes', 'stateChanges', 'nextNodeId', 'rootCause', 'minTotalScore']) {
       expect(payload.data.every((item: Record<string, unknown>) => !Object.prototype.hasOwnProperty.call(item, hidden))).toBe(true);

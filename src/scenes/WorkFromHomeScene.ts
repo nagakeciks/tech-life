@@ -204,9 +204,12 @@ export class WorkFromHomeScene extends Phaser.Scene {
     if (!this.qaEnabled || !this.uiCoordinator || this.moving) return;
     this.setMoving(true); this.setStatus('Creating isolated Worker fixture…');
     try {
-      const supportFixture = new URLSearchParams(window.location.search).get('wfhQaTrack') === 'it-support';
+      const query = new URLSearchParams(window.location.search);
+      const supportFixture = query.get('wfhQaTrack') === 'it-support';
+      const intermediateFixture = supportFixture && query.get('wfhQaProgress') === 'intermediate';
+      const targetedScenarioId = intermediateFixture ? query.get('wfhQaScenario') : null;
       const fixtureUrl = supportFixture
-        ? '/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001'
+        ? `/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001${intermediateFixture ? '&progress=intermediate' : ''}${targetedScenarioId ? `&scenarioId=${encodeURIComponent(targetedScenarioId)}` : ''}`
         : '/api/dev/wfh-qa-fixture';
       const response = await fetch(fixtureUrl, { method: 'POST', credentials: 'same-origin' });
       const envelope = await response.json() as { data?: { fixtureOwnerSessionId: string; assignment?: { assignment?: { title?: string } } }; error?: { message?: string } };

@@ -149,7 +149,7 @@ describe('salary, payday, and expenses', () => {
     expect(continued.daySummary).toMatchObject({ classification: 'continued_assignment', accruedSalarySen: 0 });
   });
 
-  it.each(['IT-WORK-B-001', 'IT-WORK-B-040'])('classifies completed IT Support ticket %s as paid work exactly once without fabricating XP', async (scenarioId) => {
+  it.each(['IT-WORK-B-001', 'IT-WORK-B-040', 'IT-WORK-I-001', 'IT-WORK-I-040'])('classifies completed IT Support ticket %s as paid work exactly once without fabricating XP', async (scenarioId) => {
     const context = await fixture();
     const activeEmployment = (await context.careers.getCurrentEmployment(OWNER))!;
     await context.sessions.create({
@@ -163,7 +163,7 @@ describe('salary, payday, and expenses', () => {
     await context.assignments.create({
       id: 'support-completed-assignment', ownerSessionId: OWNER, employmentId: activeEmployment.id,
       companyId: activeEmployment.companyId, scenarioId, careerTrack: 'it-support',
-      difficulty: 'beginner', category: getScenario(scenarioId)!.category, status: 'completed', sequence: 0,
+      difficulty: getScenario(scenarioId)!.difficulty as 'beginner' | 'intermediate', category: getScenario(scenarioId)!.category, status: 'completed', sequence: 0,
       scenarioSessionId: 'support-completed-session', offeredAt: '2026-11-21T00:00:00.000Z',
       acceptedAt: '2026-11-21T00:00:00.000Z', startedAt: '2026-11-21T00:00:00.000Z',
       completedAt: '2026-11-21T00:00:00.000Z', updatedAt: '2026-11-21T00:00:00.000Z',

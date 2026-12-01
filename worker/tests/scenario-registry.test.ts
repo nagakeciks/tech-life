@@ -67,13 +67,13 @@ function explore(scenario: ScenarioDefinition): ExploredPath[] {
 describe('trusted scenario registry and exhaustive state-aware execution', () => {
   const metadata = listScenarioMetadata();
 
-  it('registers exactly 120 unique safe assignments with trusted career ownership', () => {
-    expect(metadata).toHaveLength(120);
-    expect(new Set(metadata.map((item) => item.id)).size).toBe(120);
+  it('registers exactly 160 unique safe assignments with trusted career ownership', () => {
+    expect(metadata).toHaveLength(160);
+    expect(new Set(metadata.map((item) => item.id)).size).toBe(160);
     expect(metadata.filter((item) => item.difficulty === 'beginner')).toHaveLength(80);
-    expect(metadata.filter((item) => item.difficulty === 'intermediate')).toHaveLength(40);
+    expect(metadata.filter((item) => item.difficulty === 'intermediate')).toHaveLength(80);
     expect(metadata.filter((item) => item.careerTrack === 'dotnet-developer')).toHaveLength(80);
-    expect(metadata.filter((item) => item.careerTrack === 'it-support')).toHaveLength(40);
+    expect(metadata.filter((item) => item.careerTrack === 'it-support')).toHaveLength(80);
     expect(metadata.every((item) => item.availabilityStatus === 'available')).toBe(true);
     for (const hidden of ['nodes', 'outcomes', 'rootCause', 'technicalExplanation', 'completionAssessment', 'score']) {
       expect(metadata.every((item) => !Object.prototype.hasOwnProperty.call(item, hidden))).toBe(true);
@@ -90,6 +90,36 @@ describe('trusted scenario registry and exhaustive state-aware execution', () =>
     }, {});
     expect(Object.keys(categoryCounts)).toHaveLength(10);
     expect(Object.values(categoryCounts).every((count) => count === 3)).toBe(true);
+  });
+
+  it('registers 40 structurally varied Intermediate IT Support assignments across all ten categories', () => {
+    const intermediate = metadata.filter((item) => /^IT-WORK-I-0(?:0[1-9]|[1-3][0-9]|40)$/.test(item.id));
+    expect(intermediate).toHaveLength(40);
+    expect(intermediate.every((item) => item.careerTrack === 'it-support' && item.difficulty === 'intermediate')).toBe(true);
+    const categoryCounts = intermediate.reduce<Record<string, number>>((counts, item) => {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+      return counts;
+    }, {});
+    expect(Object.keys(categoryCounts)).toHaveLength(10);
+    expect(Object.values(categoryCounts).every((count) => count === 4)).toBe(true);
+
+    const signatures = new Set<string>();
+    for (const item of intermediate) {
+      const scenario = scenarioRegistry.getScenario(item.id)!;
+      const choiceCount = scenario.nodes.reduce((total, node) => total + (node.options?.length ?? 0), 0);
+      expect(scenario.nodes.length).toBeGreaterThanOrEqual(8);
+      expect(scenario.nodes.length).toBeLessThanOrEqual(16);
+      expect(choiceCount).toBeGreaterThanOrEqual(18);
+      expect(choiceCount).toBeLessThanOrEqual(40);
+      const signature = JSON.stringify(scenario.nodes.map((node) => ({
+        type: node.type,
+        choices: node.options?.length ?? 0,
+        targets: node.options?.map((choice) => choice.nextNodeId) ?? [],
+      })));
+      expect(signatures.has(signature), `suspicious duplicate graph structure for ${item.id}`).toBe(false);
+      signatures.add(signature);
+    }
+    expect(signatures.size).toBe(40);
   });
 
   for (const assignment of metadata) {
@@ -110,6 +140,11 @@ describe('trusted scenario registry and exhaustive state-aware execution', () =>
       expect(paths.some((path) => path.session.completion?.outcomeId === 'failure')).toBe(true);
       expect(paths.some((path) => path.session.completion?.outcomeId === 'success'
         && path.choiceScores.some((score) => score < 0))).toBe(true);
+      if (assignment.id.startsWith('IT-WORK-I-')) {
+        expect(paths.some((path) => path.session.completion?.tierId === 'excellent'), `${assignment.id} must have a reachable highest tier`).toBe(true);
+        expect(paths.some((path) => path.session.completion?.outcomeId === 'partial_success'), `${assignment.id} must have a reachable partial outcome`).toBe(true);
+        expect(paths.some((path) => path.session.completion?.outcomeId === 'escalated'), `${assignment.id} must have a reachable escalation outcome`).toBe(true);
+      }
       for (const path of paths) {
         expect(path.session.totalScore).toBe(path.choiceScores.reduce((total, score) => total + score, 0));
         const tierIds = new Set([
@@ -121,7 +156,7 @@ describe('trusted scenario registry and exhaustive state-aware execution', () =>
     });
   }
 
-  it('starts, persists, resumes, and completes all 120 scenarios as independent attempts', async () => {
+  it('starts, persists, resumes, and completes all 160 scenarios as independent attempts', async () => {
     const store = new InMemoryScenarioSessionStore();
     let sessionNumber = 0;
     const service = new ScenarioApiService(
@@ -155,7 +190,7 @@ describe('trusted scenario registry and exhaustive state-aware execution', () =>
     }
 
     const sessions = await service.sessions(owner);
-    expect(sessions).toHaveLength(120);
+    expect(sessions).toHaveLength(160);
     expect(new Set(sessions.map((session) => session.assignment.id))).toEqual(new Set(metadata.map((item) => item.id)));
-  }, 20_000);
+  }, 30_000);
 });

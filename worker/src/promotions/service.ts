@@ -99,7 +99,7 @@ export class PromotionService {
     if (!currentLevel.promotionEnabled || employment.trackId === 'it-support') {
       eligibility = {
         status: 'unsupported', eligible: false,
-        message: 'IT Support career levels are configured, but promotions remain disabled until Intermediate content and promotion requirements are defined.',
+        message: 'IT Support career levels are configured, but promotions remain disabled until Phase 7.4 promotion requirements are defined.',
         nextLevel, requirements: [],
       };
     } else if (!nextLevel) {
