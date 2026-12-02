@@ -24,6 +24,7 @@
     "verify:client-boundary": "node scripts/verify-client-boundary.mjs"
   },
   "dependencies": {
+    "@babylonjs/core": "^9.38.1",
     "phaser": "^3.90.0"
   },
   "devDependencies": {
