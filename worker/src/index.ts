@@ -9,6 +9,7 @@ import { InterviewApiService } from './interviews/api';
 import { D1InterviewStore, InMemoryInterviewStore } from './interviews/store';
 import type { InterviewStore } from './interviews/types';
 import { CareerProgressionService } from './progression/service';
+import { skillForScenarioCategory } from './progression/policy';
 import { D1CareerRewardStore, InMemoryCareerRewardStore } from './progression/store';
 import type { CareerRewardStore } from './progression/types';
 import { D1ScenarioSessionStore } from './store';
@@ -74,6 +75,7 @@ function successfulQaSession(
   employmentId: string,
   sessionId: string,
   now: Date,
+  requiredTierId?: string,
 ): ScenarioSessionRecord {
   const scenario = getScenario(scenarioId);
   if (!scenario) throw new Error(`QA fixture scenario ${scenarioId} is not registered.`);
@@ -82,7 +84,8 @@ function successfulQaSession(
   while (pending.length) {
     const session = pending.pop()!;
     if (session.status === 'completed') {
-      if (session.completion?.outcomeType === 'success') return session;
+      if (session.completion?.outcomeType === 'success'
+        && (!requiredTierId || session.completion.tierId === requiredTierId)) return session;
       continue;
     }
     const node = scenario.nodes.find((item) => item.id === session.currentNodeId);
@@ -145,8 +148,12 @@ export async function handleRequest(
       } else if (request.method === 'POST' && url.pathname === '/api/dev/wfh-qa-fixture') {
         if (!config.enableWfhQaFixtures) throw new ApiError(404, 'API route not found.', 'ROUTE_NOT_FOUND');
         const progressFixture = url.searchParams.get('progress');
+        const promotionFixture = url.searchParams.get('promotion');
         if (progressFixture && progressFixture !== 'intermediate') {
           throw new ApiError(400, 'Unknown QA progress fixture.', 'INVALID_QA_FIXTURE');
+        }
+        if (promotionFixture && !['junior-to-engineer', 'engineer-to-senior'].includes(promotionFixture)) {
+          throw new ApiError(400, 'Unknown QA promotion fixture.', 'INVALID_QA_FIXTURE');
         }
         const vacancyId = url.searchParams.get('vacancyId') ?? 'nexa-junior-dotnet-001';
         const targetedScenarioId = url.searchParams.get('scenarioId');
@@ -157,6 +164,9 @@ export async function handleRequest(
         if (targetedScenarioId && (progressFixture !== 'intermediate' || targetedScenario?.careerTrack !== 'it-support'
           || targetedScenario.difficulty !== 'intermediate')) {
           throw new ApiError(400, 'The targeted QA scenario must be a registered Intermediate IT Support assignment.', 'INVALID_QA_FIXTURE');
+        }
+        if (promotionFixture && (vacancyId !== 'northstar-it-support-001' || progressFixture || targetedScenarioId)) {
+          throw new ApiError(400, 'Promotion QA is available only as an isolated IT Support fixture.', 'INVALID_QA_FIXTURE');
         }
         const [employment, applications, rewards, assignmentRecords, sessions, calendar] = await Promise.all([
           careerStore.getCurrentEmployment(ownerSessionId), careerStore.listApplications(ownerSessionId),
@@ -170,7 +180,13 @@ export async function handleRequest(
           ownerSessionId,
           vacancyId,
         );
-        let seededProgress: { successfulBeginnerAssignments: number; cancelledRotationRecords: number; targetedScenarioId?: string } | undefined;
+        let seededProgress: {
+          successfulBeginnerAssignments: number;
+          successfulIntermediateAssignments?: number;
+          cancelledRotationRecords: number;
+          targetedScenarioId?: string;
+          promotionFixture?: string;
+        } | undefined;
         if (progressFixture === 'intermediate') {
           const activeEmployment = await careerStore.getCurrentEmployment(ownerSessionId);
           if (!activeEmployment || activeEmployment.trackId !== 'it-support') {
@@ -250,10 +266,93 @@ export async function handleRequest(
             targetedScenarioId: targetedScenario?.id,
           };
         }
+        let promotion;
+        if (promotionFixture) {
+          const activeEmployment = await careerStore.getCurrentEmployment(ownerSessionId);
+          if (!activeEmployment || activeEmployment.trackId !== 'it-support') {
+            throw new Error('The disposable promotion QA fixture did not create IT Support employment.');
+          }
+          const supportScenarios = listScenarioMetadata()
+            .filter((item) => item.careerTrack === 'it-support')
+            .sort((left, right) => left.id.localeCompare(right.id));
+          const juniorScenarios = [
+            ...supportScenarios.filter((item) => item.difficulty === 'beginner'
+              && skillForScenarioCategory(item.category) === 'hardware-endpoints').slice(0, 6),
+            ...supportScenarios.filter((item) => item.difficulty === 'beginner'
+              && skillForScenarioCategory(item.category) === 'networking').slice(0, 4),
+          ];
+          if (juniorScenarios.length !== 10 || new Set(juniorScenarios.map((item) => item.id)).size !== 10) {
+            throw new Error('The promotion QA fixture could not select ten distinct trusted Junior requirements.');
+          }
+          const fixtureNow = new Date();
+          const seedCompleted = async (scenario: typeof supportScenarios[number], sequence: number) => {
+            if (scenario.difficulty !== 'beginner' && scenario.difficulty !== 'intermediate') {
+              throw new Error(`Promotion QA does not support ${scenario.difficulty} scenarios.`);
+            }
+            const timestamp = new Date(fixtureNow.getTime() + sequence * 1_000);
+            const sessionId = `qa-promotion-session-${ownerSessionId}-${scenario.id.toLowerCase()}`;
+            const completed = successfulQaSession(
+              scenario.id, ownerSessionId, activeEmployment.id, sessionId, timestamp, 'excellent',
+            );
+            if (await store.create(completed) !== 'created') throw new Error(`QA fixture could not persist ${sessionId}.`);
+            const assignment: CareerAssignmentRecord = {
+              id: `qa-promotion-assignment-${ownerSessionId}-${scenario.id.toLowerCase()}`,
+              ownerSessionId, employmentId: activeEmployment.id, companyId: activeEmployment.companyId,
+              scenarioId: scenario.id, careerTrack: 'it-support', difficulty: scenario.difficulty,
+              category: scenario.category, status: 'completed', sequence, scenarioSessionId: sessionId,
+              offeredAt: timestamp.toISOString(), acceptedAt: timestamp.toISOString(),
+              startedAt: timestamp.toISOString(), completedAt: timestamp.toISOString(), updatedAt: timestamp.toISOString(),
+            };
+            if (await assignmentStore.create(assignment) !== 'created') throw new Error(`QA fixture could not persist ${assignment.id}.`);
+            await progression.processCompletedSession(ownerSessionId, sessionId);
+          };
+          for (const [index, scenario] of juniorScenarios.entries()) await seedCompleted(scenario, index);
+          promotion = await promotions.overview(ownerSessionId);
+          if (!promotion.pending || promotion.pending.toLevel.id !== 'it-support-engineer') {
+            throw new Error('The trusted Junior-to-Engineer QA proposal was not generated.');
+          }
+
+          let successfulIntermediateAssignments = 0;
+          if (promotionFixture === 'engineer-to-senior') {
+            promotion = await promotions.accept(ownerSessionId, promotion.pending.id, {
+              expectedVersion: promotion.pending.version,
+              requestId: `qa-promote-engineer-${ownerSessionId}`,
+            });
+            let calendarVersion = (await finance.overview(ownerSessionId)).calendar.version;
+            for (let offset = 0; offset < 28; offset += 1) {
+              const advanced = await finance.advance(ownerSessionId, {
+                expectedVersion: calendarVersion,
+                requestId: `qa-promotion-day-${String(offset + 1).padStart(2, '0')}-${ownerSessionId}`,
+              });
+              calendarVersion = advanced.calendarVersion;
+            }
+            const usedIds = new Set(juniorScenarios.map((item) => item.id));
+            const remainingBeginner = supportScenarios
+              .filter((item) => item.difficulty === 'beginner' && !usedIds.has(item.id)).slice(0, 12);
+            const intermediate = supportScenarios.filter((item) => item.difficulty === 'intermediate').slice(0, 3);
+            const seniorScenarios = [...remainingBeginner, ...intermediate];
+            if (seniorScenarios.length !== 15 || new Set([...usedIds, ...seniorScenarios.map((item) => item.id)]).size !== 25) {
+              throw new Error('The promotion QA fixture could not select twenty-five distinct trusted Senior requirements.');
+            }
+            for (const [index, scenario] of seniorScenarios.entries()) await seedCompleted(scenario, 10 + index);
+            successfulIntermediateAssignments = intermediate.length;
+            promotion = await promotions.overview(ownerSessionId);
+            if (!promotion.pending || promotion.pending.toLevel.id !== 'it-support-senior') {
+              throw new Error('The trusted Engineer-to-Senior QA proposal was not generated.');
+            }
+          }
+          seededProgress = {
+            successfulBeginnerAssignments: promotionFixture === 'engineer-to-senior' ? 22 : 10,
+            successfulIntermediateAssignments,
+            cancelledRotationRecords: 0,
+            promotionFixture,
+          };
+        }
         result = {
           fixtureOwnerSessionId: ownerSessionId,
           profile,
           seededProgress,
+          promotion,
           assignment: await assignments.currentOrDeliver(ownerSessionId),
         };
         status = 201;

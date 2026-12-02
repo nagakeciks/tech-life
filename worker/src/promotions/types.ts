@@ -58,6 +58,7 @@ export interface PromotionReviewRecord {
   status: PromotionReviewStatus;
   cycle: number;
   version: number;
+  policyVersion: string;
   requirements: PromotionRequirementResult[];
   createdDayIndex: number;
   createdGameDate: string;
@@ -150,6 +151,7 @@ export interface PromotionProposalView {
   effectiveGameDate: string;
   status: PromotionReviewStatus;
   version: number;
+  policyVersion: string;
   requirements: PromotionRequirementResult[];
   createdGameDate: string;
 }

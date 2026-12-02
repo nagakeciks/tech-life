@@ -208,6 +208,7 @@ export interface PromotionProposalView {
   effectiveGameDate: string;
   status: 'pending' | 'accepted' | 'declined';
   version: number;
+  policyVersion: string;
   requirements: PromotionRequirementView[];
   createdGameDate: string;
 }

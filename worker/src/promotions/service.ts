@@ -2,21 +2,24 @@ import { ApiError } from '../api';
 import type { CareerStore, EmploymentRecord } from '../careers/types';
 import { gameDateFromIndex } from '../finance/policy';
 import type { FinanceStore } from '../finance/types';
-import { skillProgress, TECHNICAL_SKILLS } from '../progression/policy';
+import { getScenario } from '../catalog';
+import { skillForScenarioCategory, skillIdsForCareerTrack, skillProgress } from '../progression/policy';
 import type { CareerRewardRecord, CareerRewardStore, TechnicalSkillId } from '../progression/types';
 import {
   CAREER_LEVELS,
   DECLINED_REVIEW_COOLDOWN_DAYS,
   PROMOTION_POLICY_VERSION,
-  PROMOTION_REQUIREMENTS,
   careerLevel,
   initialCareerLevel,
   initialSalaryForEmployment,
   nextCareerLevel,
   nextMonthStartDayIndex,
+  promotionPolicyVersion,
+  promotionRequirementPolicy,
   salaryAtDay,
   salaryForLevel,
 } from './policy';
+import type { PromotionRequirementPolicy } from './policy';
 import type {
   CareerLevelDefinition,
   EmploymentCareerState,
@@ -93,17 +96,31 @@ export class PromotionService {
       currentSalarySen, initialSalarySen: state.initialSalarySen,
     };
     const pending = await this.store.getPendingReview(ownerSessionId, employment.id);
+    const transitionPolicy = nextLevel ? promotionRequirementPolicy(currentLevel, nextLevel) : undefined;
     let eligibility: PromotionEligibilityView;
     let pendingView: PromotionProposalView | undefined;
 
-    if (!currentLevel.promotionEnabled || employment.trackId === 'it-support') {
+    if (!currentLevel.promotionEnabled) {
       eligibility = {
         status: 'unsupported', eligible: false,
-        message: 'IT Support career levels are configured, but promotions remain disabled until Phase 7.4 promotion requirements are defined.',
+        message: 'Promotion reviews are not enabled for the current career level.',
         nextLevel, requirements: [],
       };
     } else if (!nextLevel) {
       eligibility = { status: 'complete', eligible: false, message: 'You are at the highest implemented career level.', requirements: [] };
+    } else if (!transitionPolicy) {
+      eligibility = {
+        status: 'unsupported', eligible: false,
+        message: 'This career transition has no trusted promotion requirements and is unavailable.',
+        nextLevel, requirements: [],
+      };
+    } else if (pending && (pending.trackId !== employment.trackId || pending.companyId !== employment.companyId
+      || pending.fromLevelId !== currentLevel.id || pending.toLevelId !== nextLevel.id)) {
+      eligibility = {
+        status: 'unsupported', eligible: false,
+        message: 'The stored proposal does not match the active trusted career transition.',
+        nextLevel, requirements: [],
+      };
     } else if (pending) {
       eligibility = {
         status: 'pending', eligible: true, message: 'A trusted promotion proposal is waiting for your decision.',
@@ -122,7 +139,7 @@ export class PromotionService {
           nextLevel, requirements: latestDecline.requirements, nextReviewDayIndex: latestDecline.nextReviewDayIndex,
         };
       } else {
-        const requirements = await this.requirements(ownerSessionId, employment, currentLevel, nextLevel, salaryHistory, dayIndex);
+        const requirements = await this.requirements(ownerSessionId, employment, transitionPolicy, salaryHistory, dayIndex);
         const eligible = requirements.every((item) => item.satisfied);
         eligibility = {
           status: eligible ? 'eligible' : 'not_eligible', eligible,
@@ -208,7 +225,11 @@ export class PromotionService {
     let effectiveDayIndex: number | undefined;
 
     if (decisionValue === 'accepted') {
-      const currentRequirements = await this.requirements(ownerSessionId, employment, currentLevel, targetLevel, salaryHistory, dayIndex);
+      const transitionPolicy = promotionRequirementPolicy(currentLevel, targetLevel);
+      if (!transitionPolicy || currentLevel.trackId !== employment.trackId || targetLevel.trackId !== employment.trackId) {
+        throw new ApiError(409, 'The promotion transition has no trusted policy configuration.', 'PROMOTION_TRANSITION_UNSUPPORTED');
+      }
+      const currentRequirements = await this.requirements(ownerSessionId, employment, transitionPolicy, salaryHistory, dayIndex);
       if (!currentRequirements.every((item) => item.satisfied)) {
         throw new ApiError(409, 'The trusted promotion requirements are no longer satisfied.', 'PROMOTION_NO_LONGER_ELIGIBLE');
       }
@@ -224,13 +245,13 @@ export class PromotionService {
         previousLevelId: currentLevel.id, newLevelId: targetLevel.id,
         previousSalarySen: currentSalarySen, newSalarySen: proposedSalarySen,
         acceptedDayIndex: dayIndex, acceptedGameDate: gameDate.label,
-        effectiveDayIndex, effectiveGameDate, policyVersion: PROMOTION_POLICY_VERSION, createdAt: timestamp,
+        effectiveDayIndex, effectiveGameDate, policyVersion: review.policyVersion ?? promotionPolicyVersion(employment.trackId), createdAt: timestamp,
       };
       salaryChange = {
         id: this.id(), ownerSessionId, employmentId: employment.id, promotionId: review.id,
         previousSalarySen: currentSalarySen, newSalarySen: proposedSalarySen,
         acceptedDayIndex: dayIndex, acceptedGameDate: gameDate.label,
-        effectiveDayIndex, effectiveGameDate, policyVersion: PROMOTION_POLICY_VERSION, createdAt: timestamp,
+        effectiveDayIndex, effectiveGameDate, policyVersion: review.policyVersion ?? promotionPolicyVersion(employment.trackId), createdAt: timestamp,
       };
     }
 
@@ -279,25 +300,28 @@ export class PromotionService {
   private async requirements(
     ownerSessionId: string,
     employment: EmploymentRecord,
-    currentLevel: CareerLevelDefinition,
-    nextLevel: CareerLevelDefinition,
+    policy: PromotionRequirementPolicy,
     salaryHistory: SalaryChangeSchedule[],
     dayIndex: number,
   ): Promise<PromotionRequirementResult[]> {
-    const key = `${currentLevel.id}:${nextLevel.id}` as keyof typeof PROMOTION_REQUIREMENTS;
-    const policy = PROMOTION_REQUIREMENTS[key];
-    if (!policy) return [];
     const [records, employments] = await Promise.all([this.rewards.list(ownerSessionId), this.careers.listEmployment(ownerSessionId)]);
     const relevantEmploymentIds = new Set(employments.filter((item) => item.trackId === employment.trackId).map((item) => item.id));
-    const relevant = records.filter((item) => relevantEmploymentIds.has(item.employmentId));
+    const relevantSkillIds = new Set(skillIdsForCareerTrack(employment.trackId));
+    const relevant = records.filter((item) => {
+      const scenario = getScenario(item.scenarioId);
+      return relevantEmploymentIds.has(item.employmentId) && relevantSkillIds.has(item.skillId)
+        && scenario?.careerTrack === employment.trackId
+        && scenario.difficulty.toLowerCase() === item.difficulty.toLowerCase()
+        && skillForScenarioCategory(scenario.category) === item.skillId;
+    });
     const successful = this.distinctSuccessful(relevant);
     const totalXp = relevant.reduce((total, item) => total + item.careerXp, 0);
-    const skillLevels = (Object.keys(TECHNICAL_SKILLS) as TechnicalSkillId[]).map((skillId) => skillProgress(
+    const skillLevels = ([...relevantSkillIds] as TechnicalSkillId[]).map((skillId) => skillProgress(
       skillId,
       relevant.filter((item) => item.skillId === skillId).reduce((total, item) => total + item.skillXp, 0),
     ).level);
     const qualifyingSkills = skillLevels.filter((level) => level >= policy.skillLevel).length;
-    const currentEmployer = records.filter((item) => item.employmentId === employment.id);
+    const currentEmployer = relevant.filter((item) => item.employmentId === employment.id);
     const performance = currentEmployer.length
       ? round(currentEmployer.reduce((total, item) => total + item.performanceRating, 0) / currentEmployer.length)
       : 0;
@@ -345,7 +369,8 @@ export class PromotionService {
       previousPositionTitle: state.currentPositionTitle, proposedPositionTitle: nextLevel.title,
       previousSalarySen: currentSalarySen, proposedSalarySen: salaryForLevel(state.initialSalarySen, nextLevel),
       proposedEffectiveDayIndex: effectiveDayIndex, status: 'pending', cycle, version: 1,
-      requirements, createdDayIndex: dayIndex, createdGameDate: gameDateFromIndex(dayIndex).label, createdAt: timestamp,
+      policyVersion: promotionPolicyVersion(employment.trackId), requirements,
+      createdDayIndex: dayIndex, createdGameDate: gameDateFromIndex(dayIndex).label, createdAt: timestamp,
     };
     if (await this.store.createReview(review) === 'created') return review;
     return this.store.getPendingReview(ownerSessionId, employment.id);
@@ -366,6 +391,7 @@ export class PromotionService {
       currentSalarySen, proposedSalarySen: review.proposedSalarySen,
       effectiveDayIndex, effectiveGameDate: gameDateFromIndex(effectiveDayIndex).label,
       status: review.status, version: review.version,
+      policyVersion: review.policyVersion ?? promotionPolicyVersion(review.trackId),
       requirements: review.requirements.map((item) => ({ ...item })), createdGameDate: review.createdGameDate,
     };
   }

@@ -7,6 +7,7 @@ import { InMemoryFinanceStore } from '../src/finance/store';
 import { handleRequest, type RuntimeConfig } from '../src/index';
 import { InMemoryInterviewStore } from '../src/interviews/store';
 import { InMemoryCareerRewardStore } from '../src/progression/store';
+import { InMemoryPromotionStore } from '../src/promotions/store';
 import { InMemoryScenarioSessionStore } from '../src/store';
 
 const OWNER = 'wfh-qa-disposable-owner-001';
@@ -43,15 +44,16 @@ async function fixture() {
   const rewards = new InMemoryCareerRewardStore();
   const assignments = new InMemoryCareerAssignmentStore();
   const finance = new InMemoryFinanceStore();
+  const promotions = new InMemoryPromotionStore();
   const call = (path: string, method = 'GET', body?: unknown, config: RuntimeConfig = { enforceEmployment: true, enableWfhQaFixtures: true }) => handleRequest(
     new Request(`http://local.test${path}`, {
       method,
       headers: { Cookie: `techlife_dev_session=${OWNER}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     }),
-    scenarios, config, interviews, careers, rewards, assignments, finance,
+    scenarios, config, interviews, careers, rewards, assignments, finance, promotions,
   );
-  return { scenarios, interviews, careers, rewards, assignments, finance, call };
+  return { scenarios, interviews, careers, rewards, assignments, finance, promotions, call };
 }
 
 describe('Phase 6.3.1 isolated WFH assignment acceptance', () => {
@@ -132,6 +134,74 @@ describe('Phase 6.3.1 isolated WFH assignment acceptance', () => {
         progress: { intermediate: { unlocked: true } },
       },
     });
+  });
+
+  it('rejects invalid promotion fixture combinations before creating employment', async () => {
+    const context = await fixture();
+    const invalid = await context.call(
+      '/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001&promotion=unknown-transition',
+      'POST',
+    );
+    expect(invalid.status).toBe(400);
+    expect(await invalid.json()).toMatchObject({ error: { code: 'INVALID_QA_FIXTURE' } });
+    expect(await context.careers.getCurrentEmployment(OWNER)).toBeUndefined();
+  });
+
+  it('creates a trusted Junior-to-Engineer proposal from ten distinct support outcomes', async () => {
+    const context = await fixture();
+    const response = await context.call(
+      '/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001&promotion=junior-to-engineer',
+      'POST',
+    );
+    expect(response.status).toBe(201);
+    const data = (await response.json() as any).data;
+    expect(data).toMatchObject({
+      seededProgress: {
+        successfulBeginnerAssignments: 10,
+        successfulIntermediateAssignments: 0,
+        promotionFixture: 'junior-to-engineer',
+      },
+      promotion: {
+        career: { level: { id: 'it-support-junior' }, currentSalarySen: 280_000 },
+        pending: {
+          toLevel: { id: 'it-support-engineer' }, proposedSalarySen: 350_000,
+          policyVersion: 'career-promotions-v2',
+        },
+      },
+    });
+    expect(data.promotion.pending.requirements.every((item: { satisfied: boolean }) => item.satisfied)).toBe(true);
+    expect(await context.rewards.list(OWNER)).toHaveLength(10);
+    expect(await context.promotions.listReviews(OWNER)).toHaveLength(1);
+  });
+
+  it('creates an Engineer-to-Senior proposal only after salary effectiveness and trusted Intermediate work', async () => {
+    const context = await fixture();
+    const response = await context.call(
+      '/api/dev/wfh-qa-fixture?vacancyId=northstar-it-support-001&promotion=engineer-to-senior',
+      'POST',
+    );
+    expect(response.status).toBe(201);
+    const data = (await response.json() as any).data;
+    expect(data).toMatchObject({
+      seededProgress: {
+        successfulBeginnerAssignments: 22,
+        successfulIntermediateAssignments: 3,
+        promotionFixture: 'engineer-to-senior',
+      },
+      promotion: {
+        career: { level: { id: 'it-support-engineer' }, currentSalarySen: 350_000 },
+        pending: {
+          toLevel: { id: 'it-support-senior' }, proposedSalarySen: 434_000,
+          policyVersion: 'career-promotions-v2',
+        },
+        history: [{ newLevelId: 'it-support-engineer', newSalarySen: 350_000 }],
+      },
+    });
+    expect(data.promotion.pending.requirements.every((item: { satisfied: boolean }) => item.satisfied)).toBe(true);
+    expect(await context.rewards.list(OWNER)).toHaveLength(25);
+    expect((await context.finance.getCalendar(OWNER))?.dayIndex).toBe(28);
+    expect(await context.promotions.listRoleHistory(OWNER)).toHaveLength(1);
+    expect(await context.promotions.listSalaryChanges(OWNER)).toHaveLength(1);
   });
 
   it('continues and completes one trusted assignment across WFH-style close, scene switch, and reload boundaries', async () => {
