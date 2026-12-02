@@ -17,10 +17,32 @@
 #wfh3d-controls [data-role="status"] { color: #ffdc8a; font: 11px ui-monospace, monospace; }
 #wfh3d-controls button, #wfh3d-controls a { min-height: 34px; padding: 0 12px; border: 1px solid #4b7997; border-radius: 7px; color: #e7f4ff; background: #142d42; cursor: pointer; text-decoration: none; }
 #wfh3d-controls button:hover, #wfh3d-controls button:focus-visible, #wfh3d-controls a:hover, #wfh3d-controls a:focus-visible { outline: 2px solid #62e0d3; outline-offset: 2px; border-color: #62e0d3; }
+#wfh3d-controls button:disabled { cursor: not-allowed; opacity: .48; }
 #wfh3d-controls small { margin-left: auto; color: #8da7ba; }
+#wfh3d-customizer { position: fixed; z-index: 78; top: 82px; right: 14px; width: min(380px, calc(100vw - 28px)); max-height: calc(100vh - 96px); overflow: auto; padding: 18px; border: 1px solid #427794; border-radius: 14px; color: #e8f4fa; background: linear-gradient(145deg, rgba(12, 34, 50, .98), rgba(6, 20, 32, .98)); box-shadow: 0 20px 60px rgba(0, 0, 0, .56); pointer-events: auto; }
+#wfh3d-customizer[hidden] { display: none; }
+#wfh3d-customizer > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+#wfh3d-customizer > header span { color: #68dcd5; font-size: 9px; font-weight: 900; letter-spacing: .14em; }
+#wfh3d-customizer h2 { margin: 3px 0 5px; font-size: 22px; }
+#wfh3d-customizer header p { margin: 0; color: #96adbb; font-size: 11px; line-height: 1.5; }
+#wfh3d-customizer header button { width: 34px; height: 34px; flex: none; border: 1px solid #476e87; border-radius: 8px; color: #dcecf5; background: #17334a; cursor: pointer; font-size: 22px; }
+.wfh3d-customizer-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wfh3d-customizer-fields label { display: grid; gap: 5px; color: #9db2c0; font-size: 9px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.wfh3d-customizer-fields label > div { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 7px; }
+.wfh3d-customizer-fields i { display: block; width: 28px; height: 28px; border: 2px solid #d5edf2; border-radius: 50%; box-shadow: 0 0 0 2px #1c4158; }
+.wfh3d-customizer-fields select { width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid #3e6881; border-radius: 7px; color: #e8f4fa; background: #102a3e; }
+.wfh3d-customizer-status { min-height: 32px; margin: 13px 0 8px; padding: 8px 10px; border-radius: 7px; color: #9fc7ca; background: rgba(34, 92, 96, .22); font-size: 10px; line-height: 1.45; }
+#wfh3d-customizer > footer { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; }
+#wfh3d-customizer > footer button { min-height: 34px; padding: 0 12px; border: 1px solid #456a82; border-radius: 7px; color: #dcecf5; background: #17334a; cursor: pointer; }
+#wfh3d-customizer > footer button.primary { border-color: #3fa799; color: #eafffb; background: #17675f; }
 @media (max-width: 640px) {
   #wfh3d-controls { top: 7px; left: 7px; right: 7px; gap: 6px; padding: 7px; font-size: 10px; }
   #wfh3d-controls small { width: 100%; margin-left: 0; }
+  #wfh3d-customizer { top: auto; right: 7px; bottom: 7px; left: 7px; width: auto; max-height: calc(100vh - 96px); padding: 14px; }
+  #wfh3d-customizer h2 { font-size: 18px; }
+}
+@media (max-width: 500px) {
+  .wfh3d-customizer-fields { grid-template-columns: 1fr; }
 }
 
 #techlife-ui-root { position: fixed; inset: 0; z-index: 60; pointer-events: none; color: var(--tl-text); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
