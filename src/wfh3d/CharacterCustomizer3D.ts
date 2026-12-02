@@ -9,6 +9,11 @@ import {
 
 type Preview = (appearance: Readonly<CharacterAppearance3D>) => void;
 
+export interface CharacterCustomizer3DLifecycle {
+  onOpen(): boolean;
+  onClose(): void;
+}
+
 export class CharacterCustomizer3D {
   private panel?: HTMLElement;
   private enabled = true;
@@ -17,6 +22,7 @@ export class CharacterCustomizer3D {
     private readonly session: CharacterAppearance3DSession,
     private readonly repository: CharacterAppearance3DRepository,
     private readonly preview: Preview,
+    private readonly lifecycle?: CharacterCustomizer3DLifecycle,
   ) {}
 
   mount(parent: HTMLElement): void {
@@ -37,6 +43,7 @@ export class CharacterCustomizer3D {
 
   open(): void {
     if (!this.panel || !this.enabled) return;
+    if (this.lifecycle && !this.lifecycle.onOpen()) return;
     this.sync(this.session.draft());
     this.setStatus('Changes preview live and remain local to this device.');
     this.panel.hidden = false;
@@ -49,6 +56,7 @@ export class CharacterCustomizer3D {
   }
 
   destroy(): void {
+    if (this.panel && !this.panel.hidden) this.lifecycle?.onClose();
     this.panel?.removeEventListener('change', this.onChange);
     this.panel?.removeEventListener('click', this.onClick);
     this.panel?.remove();
@@ -87,6 +95,7 @@ export class CharacterCustomizer3D {
         this.preview(applied);
         this.setStatus('Appearance saved on this device.');
         if (this.panel) this.panel.hidden = true;
+        this.lifecycle?.onClose();
       } catch {
         this.setStatus('Appearance could not be saved on this device. Your preview is still available.');
       }
@@ -96,6 +105,7 @@ export class CharacterCustomizer3D {
   private cancelAndClose(): void {
     this.preview(this.session.cancel());
     if (this.panel) this.panel.hidden = true;
+    this.lifecycle?.onClose();
   }
 
   private sync(appearance: CharacterAppearance3D): void {

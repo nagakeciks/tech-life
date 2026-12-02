@@ -11,10 +11,14 @@ import { WorkerScenarioRepository } from './scenarios/ScenarioApiClient';
 import { WorkerInterviewRepository } from './interview/InterviewApiClient';
 import { WorkerCareerRepository } from './careers/CareerApiClient';
 import { WorkerFinanceRepository } from './finance/FinanceApiClient';
+import type { CareerRepository } from './careers/CareerApiClient';
+import type { FinanceRepository } from './finance/FinanceApiClient';
 
 export interface TechLifeApplication {
   coordinator: TechLifeUiCoordinator;
   notifications: NotificationManager;
+  careers: CareerRepository;
+  finance: FinanceRepository;
   ui: TechLifeUi;
   destroy(): void;
 }
@@ -37,6 +41,8 @@ export async function createTechLifeApplication(): Promise<TechLifeApplication> 
   return {
     coordinator,
     notifications,
+    careers: careerRepository,
+    finance: financeRepository,
     ui,
     destroy: () => ui.destroy(),
   };

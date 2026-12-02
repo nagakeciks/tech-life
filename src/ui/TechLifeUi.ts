@@ -1358,7 +1358,9 @@ export class TechLifeUi {
     const interview = state.activeInterview;
     const employment = this.careerProfile?.currentEmployment;
     const calendar = this.financeOverview?.calendar;
-    return `<aside class="tl-hud" aria-label="Office status">
+    const wfh3d = state.workstationId === 'wfh3d_laptop'
+      || new URLSearchParams(window.location.search).get('scene') === 'wfh-3d';
+    return `<aside class="tl-hud" aria-label="${wfh3d ? 'WFH status' : 'Office status'}">
       <button class="tl-hud-button" type="button" data-action="open-inbox" aria-label="Open Inbox, ${unread} unread messages">
         <span aria-hidden="true">✉</span><span>Inbox</span>${unread > 0 ? `<span class="tl-unread-count">${unread}</span>` : ''}
       </button>
@@ -1642,10 +1644,11 @@ export class TechLifeUi {
 
   private renderTechOS(state: Readonly<TechLifeUiState>): string {
     const app = APP_LABELS[state.selectedTechOSApp];
+    const returnLabel = state.workstationId === 'wfh3d_laptop' ? 'Return to WFH Room' : 'Return to Office';
     const desktopApps: TechOSAppId[] = ['inbox', 'jobs', 'career', 'tasks', 'finance', 'terminal', 'code_editor', 'database', 'logs'];
     return `<div class="tl-overlay tl-techos-overlay" role="dialog" aria-modal="true" aria-label="TechOS desktop">
       <div class="tl-monitor-frame">
-        <header class="tl-monitor-bar"><span><i></i> TECHOS <small>WORKSTATION ${escapeHtml(state.workstationId?.toUpperCase())}</small></span><button type="button" class="tl-return-office" data-action="close-techos" data-autofocus>Return to Office</button></header>
+        <header class="tl-monitor-bar"><span><i></i> TECHOS <small>WORKSTATION ${escapeHtml(state.workstationId?.toUpperCase())}</small></span><button type="button" class="tl-return-office" data-action="close-techos" data-autofocus>${returnLabel}</button></header>
         <main class="tl-desktop">
           <div class="tl-desktop-brand"><strong>TechOS</strong><span>Engineering Workspace</span></div>
           <div class="tl-desktop-icons">${desktopApps.map((appId) => `<button type="button" class="tl-desktop-icon" data-action="select-app" data-app="${appId}"><span>${APP_LABELS[appId].icon}</span><small>${APP_LABELS[appId].title}</small>${appId === 'inbox' && this.notifications.countUnread() ? `<b>${this.notifications.countUnread()}</b>` : ''}</button>`).join('')}</div>

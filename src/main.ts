@@ -12,7 +12,11 @@ const requestedScene = new URLSearchParams(window.location.search).get('scene');
 if (requestedScene === 'wfh-3d') {
   const { WorkFromHome3DRuntime } = await import('./wfh3d/WorkFromHome3DRuntime');
   const application = await createTechLifeApplication();
-  const runtime = new WorkFromHome3DRuntime(application.coordinator);
+  const runtime = new WorkFromHome3DRuntime(application.coordinator, {
+    notifications: application.notifications,
+    careers: application.careers,
+    finance: application.finance,
+  });
   const parent = document.querySelector<HTMLElement>('#app');
   if (!parent) throw new Error('Tech Life application root is missing.');
   runtime.mount(parent);
