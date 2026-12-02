@@ -251,6 +251,7 @@ export class WorkFromHomeScene extends Phaser.Scene {
     const bridge: OfficeUiBridge = {
       setInputEnabled: (enabled) => this.setWorldInputEnabled(enabled),
       focusGame: () => this.game.canvas.focus(),
+      cancelConversation: () => undefined,
       enterExternalInterview: (interview) => this.enterExternalInterview(interview),
       leaveExternalInterview: () => this.leaveExternalInterview(),
       setExternalInterviewPhase: (phase) => this.setExternalInterviewPhase(phase),

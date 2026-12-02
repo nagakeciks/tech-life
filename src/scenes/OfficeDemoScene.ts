@@ -15,6 +15,7 @@ import type { InterviewSummary } from '../gameplay/repositories/RepositoryContra
 import type { InterviewPresentationPhase } from '../gameplay/techos/TechOSContract';
 import type { OfficeUiBridge } from '../gameplay/techos/TechOSContract';
 import { ExternalInterviewScene } from './ExternalInterviewScene';
+import { OFFICE_NPC_ROSTER, officeNpcById } from '../gameplay/dialogue/OfficeNpcRoster';
 
 export class OfficeDemoScene extends Phaser.Scene {
   private map!:OfficeMapData; private objects:OfficeObjectSprite[]=[]; private player!:CharacterSprite;
@@ -26,6 +27,7 @@ export class OfficeDemoScene extends Phaser.Scene {
   private flags:OfficeDebugFlags={grid:false,collisions:false,navigation:false,interactions:true,anchors:false,ids:false,rooms:true};
   private cursors?:Phaser.Types.Input.Keyboard.CursorKeys; private moving=false;
   private officeInputEnabled=true; private unregisterUiBridge?:()=>void;
+  private activeConversation?:Promise<void>;
   constructor(private readonly uiCoordinator?:TechLifeUiCoordinator){super('OfficeDemoScene');}
   preload():void{loadOfficeAssets(this);loadAllCharacters(this);}
   create():void{
@@ -34,30 +36,48 @@ export class OfficeDemoScene extends Phaser.Scene {
     const requestedCharacter=new URLSearchParams(window.location.search).get('character') as CharacterId|null;
     const playerId=requestedCharacter&&CHARACTER_IDS.includes(requestedCharacter)?requestedCharacter:this.map.spawn.characterId;
     this.player=createCharacter(this,playerId,this.map.spawn.x,this.map.spawn.y); this.player.setScale(.92); this.player.setDepth(this.player.y+1);this.characters=[this.player];
-    const npcData:[Parameters<typeof createCharacter>[1],number,number][]=[['male_01',10,16],['female_03',20,16],['male_04',31,17],['female_05',20,6],['male_03',30,27]];
-    npcData.forEach(([id,x,y])=>{
-      const npc=createCharacter(this,id,x*32+16,y*32+32);
-      npc.setData('officeRole','office_colleague');
+    OFFICE_NPC_ROSTER.filter((definition)=>definition.characterId!==playerId).forEach((definition)=>{
+      const npc=createCharacter(this,definition.characterId,definition.gridX*32+16,definition.gridY*32+32);
+      npc.setData('officeNpcId',definition.id);
+      npc.setData('officeRole',definition.role);
+      npc.setData('officeDisplayName',definition.displayName);
       npc.setScale(.92).setInteractive({pixelPerfect:true,alphaTolerance:1,useHandCursor:true});
-      npc.on(Phaser.Input.Events.POINTER_DOWN,(_pointer:Phaser.Input.Pointer,_localX:number,_localY:number,event:Phaser.Types.Input.EventData)=>{
+      const cue=this.add.text(npc.x,npc.y-48,`${definition.displayName}\n◆ ${definition.roleLabel}`,{
+        fontFamily:'monospace',fontSize:'10px',align:'center',color:'#f8fafc',backgroundColor:'#111827d9',
+        padding:{x:5,y:3},stroke:'#0f172a',strokeThickness:2
+      }).setOrigin(.5,1).setDepth(18000).setAlpha(.76);
+      const interactionZone=this.add.rectangle(npc.x,npc.y-24,42,54,0x000000,.001).setDepth(19001).setInteractive({useHandCursor:true});
+      const showCue=():void=>{npc.setTint(0xdff7ff);cue.setAlpha(1);};
+      const hideCue=():void=>{npc.clearTint();cue.setAlpha(.76);};
+      const beginConversation=(_pointer:Phaser.Input.Pointer,_localX:number,_localY:number,event:Phaser.Types.Input.EventData):void=>{
         event.stopPropagation();
         void this.selectCharacter(npc);
-      });
+      };
+      npc.on(Phaser.Input.Events.POINTER_OVER,showCue).on(Phaser.Input.Events.POINTER_OUT,hideCue).on(Phaser.Input.Events.POINTER_DOWN,beginConversation);
+      interactionZone.on(Phaser.Input.Events.POINTER_OVER,showCue).on(Phaser.Input.Events.POINTER_OUT,hideCue).on(Phaser.Input.Events.POINTER_DOWN,beginConversation);
       this.characters.push(npc);
     });
-    this.conversations=new OfficeConversationManager(this,this.map,this.collisions,this.interactions,()=>this.characters,(state,detail)=>{
+    this.conversations=new OfficeConversationManager(this,this.map,this.collisions,this.interactions,()=>this.characters,{
+      open:(target)=>{
+        const npc=officeNpcById(String(target.getData('officeNpcId')??''));
+        return npc&&this.uiCoordinator?this.uiCoordinator.beginNpcDialogue(npc):Promise.resolve('unavailable');
+      },
+      cancel:()=>this.uiCoordinator?.cancelActiveDialogue(),
+    },(state,detail)=>{
       this.setStatus(detail?`${state} · ${detail}`:state);
       if(this.debug)this.drawDebug();
     });
     this.objects.forEach((sprite)=>sprite.on('pointerdown',()=>void this.selectObject(sprite)));
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer,over:Phaser.GameObjects.GameObject[])=>{if(!this.officeInputEnabled||over.length||pointer.y<74)return;const world=pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;void this.walkTo(world.x,world.y);});
     this.cursors=this.input.keyboard?.createCursorKeys(); this.debug=this.add.graphics().setDepth(20000); this.createControls(); this.drawDebug();
+    const cancelConversation=(event:KeyboardEvent):void=>{if(event.key==='Escape')this.conversations.cancelActive('Conversation cancelled before dialogue opened.');};
+    this.input.keyboard?.on('keydown',cancelConversation);
     const camera=this.cameras.main;camera.setBounds(0,0,this.map.worldWidth,this.map.worldHeight).startFollow(this.player,true,.12,.12).setRoundPixels(true).setZoom(1);
     this.add.text(18,86,'Click floor to pathfind · click furniture to interact · arrow keys nudge',{fontFamily:'monospace',fontSize:'14px',color:'#e2e8f0',backgroundColor:'#0f172add',padding:{x:8,y:5}}).setScrollFactor(0).setDepth(30000);
     this.game.canvas.tabIndex=0;
     this.activateUiBridge();
     this.events.on(Phaser.Scenes.Events.RESUME,this.onResume,this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{this.controls?.remove();this.unregisterUiBridge?.();this.events.off(Phaser.Scenes.Events.RESUME,this.onResume,this);});
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{this.conversations.cancelActive('Conversation ended because the office scene changed.');this.controls?.remove();this.unregisterUiBridge?.();this.input.keyboard?.off('keydown',cancelConversation);this.events.off(Phaser.Scenes.Events.RESUME,this.onResume,this);});
   }
   update():void{
     if(!this.officeInputEnabled||this.moving||!this.cursors)return; const speed=2.2;let dx=0,dy=0;if(this.cursors.left.isDown)dx=-speed;if(this.cursors.right.isDown)dx=speed;if(this.cursors.up.isDown)dy=-speed;if(this.cursors.down.isDown)dy=speed;
@@ -68,10 +88,13 @@ export class OfficeDemoScene extends Phaser.Scene {
   private async selectCharacter(character:CharacterSprite):Promise<void>{
     if(!this.officeInputEnabled||this.moving||character===this.player)return;
     this.moving=true;
-    const result=await this.conversations.interact(this.player,character);
-    this.moving=false;
-    this.drawDebug();
-    void result;
+    const task=(async()=>{
+      try{await this.conversations.interact(this.player,character);}
+      finally{this.moving=false;this.drawDebug();}
+    })();
+    this.activeConversation=task;
+    await task;
+    if(this.activeConversation===task)this.activeConversation=undefined;
   }
   private enterExternalInterview(interview:InterviewSummary):void{
     if(this.game.scene.isActive('ExternalInterviewScene'))this.game.scene.stop('ExternalInterviewScene');
@@ -91,7 +114,7 @@ export class OfficeDemoScene extends Phaser.Scene {
   private activateUiBridge():void{
     if(!this.uiCoordinator)return;
     this.unregisterUiBridge?.();
-    const bridge:OfficeUiBridge={setInputEnabled:(enabled)=>this.setOfficeInputEnabled(enabled),focusGame:()=>this.game.canvas.focus(),enterExternalInterview:(interview)=>this.enterExternalInterview(interview),leaveExternalInterview:()=>this.leaveExternalInterview(),setExternalInterviewPhase:(phase)=>this.setExternalInterviewPhase(phase)};
+    const bridge:OfficeUiBridge={setInputEnabled:(enabled)=>this.setOfficeInputEnabled(enabled),focusGame:()=>this.game.canvas.focus(),cancelConversation:()=>{this.conversations.cancelActive('Conversation cancelled because another interface opened.');},enterExternalInterview:(interview)=>this.enterExternalInterview(interview),leaveExternalInterview:()=>this.leaveExternalInterview(),setExternalInterviewPhase:(phase)=>this.setExternalInterviewPhase(phase)};
     this.unregisterUiBridge=this.uiCoordinator.registerOfficeBridge(bridge);
   }
   private onResume():void{if(this.controls)this.controls.style.display='';this.activateUiBridge();}
@@ -103,6 +126,10 @@ export class OfficeDemoScene extends Phaser.Scene {
     this.game.canvas.focus();
   }
   private async enterWorkFromHome():Promise<void>{
+    if(this.conversations.isActive()){
+      this.conversations.cancelActive('Conversation cancelled before switching to Work From Home.');
+      await this.activeConversation;
+    }
     if(!this.officeInputEnabled||this.moving)return;
     this.moving=true;
     await this.interactions.moveTo(this.player,this.player.x,this.player.y);

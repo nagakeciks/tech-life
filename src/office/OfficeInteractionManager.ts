@@ -90,22 +90,25 @@ export class OfficeInteractionManager {
 
   reservationAgentId(character:CharacterSprite):string{return this.agentId(character);}
 
-  async moveTo(character:CharacterSprite,x:number,y:number,facing?:CharacterDirection):Promise<boolean>{
+  async moveTo(character:CharacterSprite,x:number,y:number,facing?:CharacterDirection,signal?:AbortSignal):Promise<boolean>{
+    if(signal?.aborted)return false;
     const leftSeat=await this.leaveBeforeMovement(character);
-    if(!leftSeat)return false;
-    return this.moveUnseatedTo(character,x,y,facing);
+    if(!leftSeat||signal?.aborted)return false;
+    return this.moveUnseatedTo(character,x,y,facing,signal);
   }
 
-  private async moveUnseatedTo(character:CharacterSprite,x:number,y:number,facing?:CharacterDirection):Promise<boolean>{
+  private async moveUnseatedTo(character:CharacterSprite,x:number,y:number,facing?:CharacterDirection,signal?:AbortSignal):Promise<boolean>{
+    if(signal?.aborted)return false;
     const start=worldToGrid(this.map,{x:character.x,y:character.y});
     const goal=worldToGrid(this.map,{x,y});
     const path=this.pathfinder.findPath(start,goal,this.agentId(character));
     if(!path.length)return false;
     for(const node of path.slice(1)){
+      if(signal?.aborted)return false;
       const next=gridToWorld(this.map,node);
       const controller=getCharacterController(character);
       controller.playWalk(this.directionForDelta(next.x-character.x,next.y-character.y));
-      const completed=await this.tweenCharacter(character,next.x,next.y,110);
+      const completed=await this.tweenCharacter(character,next.x,next.y,110,signal);
       if(!completed)return false;
     }
     this.faceCharacter(character,facing??getCharacterController(character).facing);
@@ -234,13 +237,16 @@ export class OfficeInteractionManager {
     return deltaX>=0?'se':'sw';
   }
 
-  private tweenCharacter(character:CharacterSprite,x:number,y:number,duration:number):Promise<boolean>{
+  private tweenCharacter(character:CharacterSprite,x:number,y:number,duration:number,signal?:AbortSignal):Promise<boolean>{
     return new Promise((resolve)=>{
+      if(signal?.aborted){resolve(false);return;}
       let settled=false;
-      const finish=(value:boolean):void=>{if(settled)return;settled=true;this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN,onShutdown);resolve(value);};
+      const finish=(value:boolean):void=>{if(settled)return;settled=true;this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN,onShutdown);signal?.removeEventListener('abort',onAbort);resolve(value);};
       const onShutdown=():void=>{tween.stop();finish(false);};
+      const onAbort=():void=>{tween.stop();finish(false);};
       const tween=this.scene.tweens.add({targets:character,x,y,duration,ease:'Linear',onUpdate:()=>character.setDepth(character.y+1),onComplete:()=>finish(true)});
       this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN,onShutdown);
+      signal?.addEventListener('abort',onAbort,{once:true});
     });
   }
 

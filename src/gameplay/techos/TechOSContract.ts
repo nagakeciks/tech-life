@@ -1,7 +1,7 @@
 import type { TechOSRoute } from '../inbox/InboxTypes';
 import type { InterviewSummary } from '../repositories/RepositoryContracts';
 
-export type TechLifeUiMode = 'OFFICE' | 'INBOX' | 'CAREER' | 'TECHOS' | 'INTERVIEW_TRANSITION' | 'INTERVIEW';
+export type TechLifeUiMode = 'OFFICE' | 'DIALOGUE' | 'INBOX' | 'CAREER' | 'TECHOS' | 'INTERVIEW_TRANSITION' | 'INTERVIEW';
 export type TechOSAppId = TechOSRoute['appId'];
 export type InterviewPresentationPhase = 'idle' | 'intro' | 'question' | 'submitting' | 'result';
 
@@ -37,6 +37,7 @@ export interface OfficeComputerGateway {
 export interface OfficeUiBridge {
   setInputEnabled(enabled: boolean): void;
   focusGame(): void;
+  cancelConversation(): void;
   enterExternalInterview(interview: InterviewSummary): void;
   leaveExternalInterview(): void;
   setExternalInterviewPhase(phase: InterviewPresentationPhase): void;

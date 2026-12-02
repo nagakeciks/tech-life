@@ -11,6 +11,7 @@ import { WorkerScenarioRepository } from './scenarios/ScenarioApiClient';
 import { WorkerInterviewRepository } from './interview/InterviewApiClient';
 import { WorkerCareerRepository } from './careers/CareerApiClient';
 import { WorkerFinanceRepository } from './finance/FinanceApiClient';
+import { WorkerDialogueContextSource } from './dialogue/DialogueContextResolver';
 
 export interface TechLifeApplication {
   coordinator: TechLifeUiCoordinator;
@@ -26,12 +27,13 @@ export async function createTechLifeApplication(): Promise<TechLifeApplication> 
   const preferencesRepository = new DemoUiPreferencesRepository(window.localStorage);
   const notifications = new NotificationManager(notificationRepository);
   await notifications.initialize();
-  const coordinator = new TechLifeUiCoordinator(progressRepository, preferencesRepository);
-  await coordinator.initialize(notifications.list());
   const scenarioRepository = new WorkerScenarioRepository();
   const interviewRepository = new WorkerInterviewRepository();
   const careerRepository = new WorkerCareerRepository();
   const financeRepository = new WorkerFinanceRepository();
+  const dialogueContextSource = new WorkerDialogueContextSource(careerRepository, scenarioRepository, financeRepository);
+  const coordinator = new TechLifeUiCoordinator(progressRepository, preferencesRepository, dialogueContextSource);
+  await coordinator.initialize(notifications.list());
   const ui = new TechLifeUi(notifications, coordinator, preferencesRepository, scenarioRepository, interviewRepository, careerRepository, financeRepository);
   ui.mount();
   return {

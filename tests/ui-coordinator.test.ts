@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { TechLifeUiCoordinator } from '../src/gameplay/coordinator/TechLifeUiCoordinator';
 import {
   DemoPlayerProgressRepository,
@@ -6,6 +6,8 @@ import {
   type KeyValueStorage,
 } from '../src/gameplay/repositories/DemoRepositories';
 import type { InboxItem } from '../src/gameplay/inbox/InboxTypes';
+import { OFFICE_NPC_ROSTER } from '../src/gameplay/dialogue/OfficeNpcRoster';
+import type { DialogueContextSource } from '../src/gameplay/dialogue/DialogueTypes';
 
 class MemoryStorage implements KeyValueStorage {
   private readonly values = new Map<string, string>();
@@ -70,6 +72,7 @@ describe('TechLifeUiCoordinator', () => {
     coordinator.registerOfficeBridge({
       setInputEnabled: (enabled) => inputStates.push(enabled),
       focusGame: () => { focusCount += 1; },
+      cancelConversation: () => undefined,
       enterExternalInterview: () => undefined,
       leaveExternalInterview: () => undefined,
       setExternalInterviewPhase: () => undefined,
@@ -166,6 +169,7 @@ describe('TechLifeUiCoordinator', () => {
     first.registerOfficeBridge({
       setInputEnabled: (enabled) => input.push(enabled),
       focusGame: () => undefined,
+      cancelConversation: () => undefined,
       enterExternalInterview: () => { entered += 1; },
       leaveExternalInterview: () => { left += 1; },
       setExternalInterviewPhase: () => undefined,
@@ -183,6 +187,54 @@ describe('TechLifeUiCoordinator', () => {
     const reloaded = new TechLifeUiCoordinator(progress, preferences);
     await reloaded.initialize([invitation]);
     expect(reloaded.state().activeInterview).toMatchObject({ attemptId: 'attempt-interview-test', status: 'in_progress' });
+  });
+
+  it('owns a cancellable dialogue session without persisting rewards or career state', async () => {
+    const storage = new MemoryStorage();
+    const contextSource: DialogueContextSource = {
+      resolve: async () => ({
+        employmentStatus: 'employed', careerTrack: 'dotnet-developer', positionTitle: 'Junior .NET Developer',
+        companyName: 'Nexa Technologies', newlyEmployed: false, assignmentStatus: 'in_progress',
+        assignmentTitle: 'Safe API investigation', completedAssignments: 3, promotionStatus: 'not_eligible',
+        currentDayLabel: 'Monday, Year 1 Month 1 Day 1', dayIndex: 1, source: 'authoritative',
+      }),
+    };
+    const coordinator = new TechLifeUiCoordinator(
+      new DemoPlayerProgressRepository(storage), new DemoUiPreferencesRepository(storage), contextSource,
+    );
+    await coordinator.initialize([]);
+    const input: boolean[] = [];
+    const cancelMovement = vi.fn();
+    coordinator.registerOfficeBridge({
+      setInputEnabled: (enabled) => input.push(enabled), focusGame: () => undefined,
+      cancelConversation: cancelMovement, enterExternalInterview: () => undefined,
+      leaveExternalInterview: () => undefined, setExternalInterviewPhase: () => undefined,
+    });
+    const manager = OFFICE_NPC_ROSTER.find((npc) => npc.role === 'manager')!;
+    const completion = coordinator.beginNpcDialogue(manager);
+    expect(await coordinator.beginNpcDialogue(manager)).toBe('unavailable');
+    await vi.waitFor(() => expect(coordinator.state().dialogue?.status).toBe('active'));
+    expect(coordinator.state()).toMatchObject({ mode: 'DIALOGUE', dialogue: { status: 'active' } });
+    expect(cancelMovement).not.toHaveBeenCalled();
+    expect(await coordinator.dispatch({ type: 'DIALOGUE_CHOICE', choiceId: 'started' })).toBe(true);
+    expect(await coordinator.dispatch({ type: 'CLOSE_DIALOGUE' })).toBe(true);
+    await expect(completion).resolves.toBe('cancelled');
+    expect(coordinator.state().mode).toBe('OFFICE');
+    expect(input).toEqual([true, false, true]);
+    expect(storage.getItem('techlife.demo.player-progress.v2')).toBeNull();
+  });
+
+  it('asks the office bridge to cancel conversation movement before another UI opens', async () => {
+    const coordinator = new TechLifeUiCoordinator(new DemoPlayerProgressRepository(), new DemoUiPreferencesRepository());
+    await coordinator.initialize([]);
+    const cancelMovement = vi.fn();
+    coordinator.registerOfficeBridge({
+      setInputEnabled: () => undefined, focusGame: () => undefined, cancelConversation: cancelMovement,
+      enterExternalInterview: () => undefined, leaveExternalInterview: () => undefined,
+      setExternalInterviewPhase: () => undefined,
+    });
+    await coordinator.dispatch({ type: 'OPEN_INBOX' });
+    expect(cancelMovement).toHaveBeenCalledOnce();
   });
 });
 

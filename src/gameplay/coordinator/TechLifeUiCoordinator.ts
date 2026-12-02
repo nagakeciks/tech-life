@@ -2,6 +2,14 @@ import type { InboxItem } from '../inbox/InboxTypes';
 import type { AssignmentSummary, InterviewSummary, PlayerProgressRepository, UiPreferencesRepository } from '../repositories/RepositoryContracts';
 import type { PlayerCareerState } from '../state/PlayerCareerState';
 import type { InterviewPresentationPhase, OfficeUiBridge, TechLifeUiMode, TechOSAppId } from '../techos/TechOSContract';
+import { FallbackDialogueContextSource } from '../dialogue/DialogueContextResolver';
+import { DialogueEngine } from '../dialogue/DialogueEngine';
+import type {
+  DialogueCompletion,
+  DialogueContextSource,
+  DialogueUiState,
+  OfficeNpcDefinition,
+} from '../dialogue/DialogueTypes';
 
 export type TechLifeUiCommand =
   | { type: 'OPEN_INBOX' }
@@ -24,9 +32,14 @@ export type TechLifeUiCommand =
   | { type: 'CLOSE_TECHOS' }
   | { type: 'SELECT_TECHOS_APP'; appId: TechOSAppId }
   | { type: 'MINIMIZE_TECHOS' }
-  | { type: 'RESTORE_TECHOS' };
+  | { type: 'RESTORE_TECHOS' }
+  | { type: 'DIALOGUE_CHOICE'; choiceId: string }
+  | { type: 'CLOSE_DIALOGUE' };
 
-export type TechLifeUiEvent = TechLifeUiCommand;
+export type TechLifeUiEvent = TechLifeUiCommand
+  | { type: 'DIALOGUE_STARTED'; npcId: string }
+  | { type: 'DIALOGUE_READY'; dialogueId: string }
+  | { type: 'DIALOGUE_FINISHED'; result: DialogueCompletion };
 
 export interface TechLifeUiState {
   mode: TechLifeUiMode;
@@ -35,6 +48,7 @@ export interface TechLifeUiState {
   workstationId?: string;
   selectedTechOSApp: TechOSAppId;
   techOSMinimized: boolean;
+  dialogue?: DialogueUiState;
 }
 
 type UiStateListener = (state: Readonly<TechLifeUiState>, event: TechLifeUiEvent) => void;
@@ -106,10 +120,14 @@ export class TechLifeUiCoordinator {
   private officeBridge?: OfficeUiBridge;
   private playerState: PlayerCareerState;
   private stateValue: TechLifeUiState;
+  private readonly dialogueEngine = new DialogueEngine();
+  private dialogueSequence = 0;
+  private dialogueCompletion?: (result: DialogueCompletion) => void;
 
   constructor(
     private readonly progressRepository: PlayerProgressRepository,
     private readonly preferencesRepository: UiPreferencesRepository,
+    private readonly dialogueContextSource: DialogueContextSource = new FallbackDialogueContextSource(),
     private readonly playerId = 'demo-player',
   ) {
     const preferences = preferencesRepository.load();
@@ -142,6 +160,7 @@ export class TechLifeUiCoordinator {
       ...this.stateValue,
       activeAssignment: this.stateValue.activeAssignment ? { ...this.stateValue.activeAssignment } : undefined,
       activeInterview: this.stateValue.activeInterview ? { ...this.stateValue.activeInterview } : undefined,
+      dialogue: cloneDialogueState(this.stateValue.dialogue),
     };
   }
 
@@ -322,6 +341,21 @@ export class TechLifeUiCoordinator {
         if (this.stateValue.mode !== 'TECHOS') return false;
         this.stateValue = { ...this.stateValue, techOSMinimized: false };
         break;
+      case 'DIALOGUE_CHOICE': {
+        if (this.stateValue.mode !== 'DIALOGUE' || this.stateValue.dialogue?.status !== 'active') return false;
+        try {
+          const presentation = this.dialogueEngine.choose(command.choiceId);
+          this.stateValue = { ...this.stateValue, dialogue: { status: 'active', presentation } };
+        } catch { return false; }
+        break;
+      }
+      case 'CLOSE_DIALOGUE': {
+        if (this.stateValue.mode !== 'DIALOGUE' || !this.dialogueCompletion) return false;
+        const completed = this.stateValue.dialogue?.status === 'active'
+          && this.stateValue.dialogue.presentation.terminal;
+        this.finishDialogue(completed ? 'completed' : 'cancelled', true);
+        break;
+      }
     }
     this.emit(command);
     return true;
@@ -336,9 +370,60 @@ export class TechLifeUiCoordinator {
     if (this.stateValue.mode === 'INTERVIEW') this.officeBridge?.setExternalInterviewPhase(phase);
   }
 
+  beginNpcDialogue(npc: OfficeNpcDefinition): Promise<DialogueCompletion> {
+    if (this.stateValue.mode !== 'OFFICE' || this.dialogueCompletion || this.dialogueEngine.isActive()) {
+      return Promise.resolve('unavailable');
+    }
+    const sequence = ++this.dialogueSequence;
+    const completion = new Promise<DialogueCompletion>((resolve) => { this.dialogueCompletion = resolve; });
+    this.stateValue = { ...this.stateValue, dialogue: { status: 'loading', npc } };
+    this.setMode('DIALOGUE');
+    this.emit({ type: 'DIALOGUE_STARTED', npcId: npc.id });
+    void this.prepareDialogue(sequence, npc);
+    return completion;
+  }
+
+  cancelActiveDialogue(): void {
+    if (this.dialogueCompletion) this.finishDialogue('cancelled', true);
+  }
+
+  private async prepareDialogue(sequence: number, npc: OfficeNpcDefinition): Promise<void> {
+    try {
+      const active = this.stateValue.activeAssignment;
+      const context = await this.dialogueContextSource.resolve(active ? {
+        status: active.status === 'ready' ? 'offered' : active.status,
+        title: active.title,
+      } : undefined);
+      if (sequence !== this.dialogueSequence || !this.dialogueCompletion || this.stateValue.mode !== 'DIALOGUE') return;
+      const presentation = this.dialogueEngine.start(npc, context);
+      this.stateValue = { ...this.stateValue, dialogue: { status: 'active', presentation } };
+      this.emit({ type: 'DIALOGUE_READY', dialogueId: presentation.dialogueId });
+    } catch {
+      if (sequence === this.dialogueSequence && this.dialogueCompletion) this.finishDialogue('unavailable', true);
+    }
+  }
+
+  private finishDialogue(result: DialogueCompletion, restoreOffice: boolean): void {
+    const resolve = this.dialogueCompletion;
+    if (!resolve) return;
+    const terminal = this.stateValue.dialogue?.status === 'active' && this.stateValue.dialogue.presentation.terminal;
+    if (result === 'completed' && terminal) this.dialogueEngine.complete();
+    else this.dialogueEngine.cancel();
+    this.dialogueCompletion = undefined;
+    this.dialogueSequence += 1;
+    this.stateValue = { ...this.stateValue, dialogue: undefined };
+    if (restoreOffice) this.setMode('OFFICE');
+    this.emit({ type: 'DIALOGUE_FINISHED', result });
+    resolve(result);
+  }
+
   private setMode(mode: TechLifeUiMode): void {
     if (this.stateValue.mode === mode) return;
+    if (this.stateValue.mode === 'DIALOGUE' && mode !== 'DIALOGUE' && this.dialogueCompletion) {
+      this.finishDialogue('cancelled', false);
+    }
     const officeInputWasEnabled = this.stateValue.mode === 'OFFICE';
+    if (officeInputWasEnabled && mode !== 'OFFICE' && mode !== 'DIALOGUE') this.officeBridge?.cancelConversation();
     this.stateValue = { ...this.stateValue, mode };
     const officeInputIsEnabled = mode === 'OFFICE';
     if (officeInputWasEnabled !== officeInputIsEnabled) this.officeBridge?.setInputEnabled(officeInputIsEnabled);
@@ -354,5 +439,18 @@ export class TechLifeUiCoordinator {
     const snapshot = this.state();
     for (const listener of this.listeners) listener(snapshot, event);
   }
+}
+
+function cloneDialogueState(dialogue: DialogueUiState | undefined): DialogueUiState | undefined {
+  if (!dialogue) return undefined;
+  if (dialogue.status === 'loading') return { status: 'loading', npc: { ...dialogue.npc } };
+  return {
+    status: 'active',
+    presentation: {
+      ...dialogue.presentation,
+      npc: { ...dialogue.presentation.npc },
+      choices: dialogue.presentation.choices.map((choice) => ({ ...choice })),
+    },
+  };
 }
 

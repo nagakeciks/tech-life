@@ -243,6 +243,12 @@ export class TechLifeUi {
     const id = target.dataset.id;
     const appId = target.dataset.app as TechOSAppId | undefined;
     switch (action) {
+      case 'dialogue-choice':
+        if (id) void this.coordinator.dispatch({ type: 'DIALOGUE_CHOICE', choiceId: id });
+        break;
+      case 'close-dialogue':
+        void this.coordinator.dispatch({ type: 'CLOSE_DIALOGUE' });
+        break;
       case 'open-inbox':
         this.inboxError = undefined;
         void this.coordinator.dispatch({ type: 'OPEN_INBOX' });
@@ -466,9 +472,22 @@ export class TechLifeUi {
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape') return;
     const state = this.coordinator.state();
-    if (state.mode === 'INBOX') {
+    if (state.mode === 'DIALOGUE' && (event.key === ' ' || event.code === 'Space')) {
+      const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined;
+      if (focused?.dataset.action && this.root?.contains(focused)) {
+        event.preventDefault();
+        event.stopPropagation();
+        focused.click();
+      }
+      return;
+    }
+    if (event.key !== 'Escape') return;
+    if (state.mode === 'DIALOGUE') {
+      event.preventDefault();
+      event.stopPropagation();
+      void this.coordinator.dispatch({ type: 'CLOSE_DIALOGUE' });
+    } else if (state.mode === 'INBOX') {
       event.preventDefault();
       event.stopPropagation();
       void this.coordinator.dispatch({ type: 'CLOSE_INBOX' });
@@ -1319,6 +1338,8 @@ export class TechLifeUi {
       ? this.renderInboxModal()
       : state.mode === 'CAREER'
         ? this.renderCareerOverlay()
+      : state.mode === 'DIALOGUE'
+        ? this.renderDialogue(state)
       : state.mode === 'TECHOS'
         ? this.renderTechOS(state)
         : state.mode === 'INTERVIEW_TRANSITION'
@@ -1350,6 +1371,40 @@ export class TechLifeUi {
       this.previousMode = state.mode;
       queueMicrotask(() => this.root?.querySelector<HTMLElement>('[data-autofocus]')?.focus());
     }
+    if (state.mode === 'DIALOGUE') {
+      queueMicrotask(() => this.root?.querySelector<HTMLElement>('[data-dialogue-focus]')?.focus());
+    }
+  }
+
+  private renderDialogue(state: Readonly<TechLifeUiState>): string {
+    const dialogue = state.dialogue;
+    if (!dialogue) return '';
+    if (dialogue.status === 'loading') {
+      return `<div class="tl-dialogue-layer" role="dialog" aria-modal="true" aria-labelledby="tl-dialogue-title">
+        <section class="tl-dialogue-panel loading">
+          <div class="tl-dialogue-speaker"><span class="tl-dialogue-role">${escapeHtml(dialogue.npc.roleLabel)}</span><h2 id="tl-dialogue-title">${escapeHtml(dialogue.npc.displayName)}</h2></div>
+          <div class="tl-dialogue-copy"><span class="tl-dialogue-loader" aria-hidden="true"></span><p>Reviewing the current workplace context…</p></div>
+          <button class="tl-dialogue-close" type="button" data-action="close-dialogue" data-dialogue-focus aria-label="Cancel conversation">×</button>
+        </section>
+      </div>`;
+    }
+    const view = dialogue.presentation;
+    const choices = view.choices.map((choice, index) => `<button class="tl-dialogue-choice" type="button" data-action="dialogue-choice" data-id="${escapeHtml(choice.id)}" ${index === 0 ? 'data-dialogue-focus' : ''}><kbd>${index + 1}</kbd><span>${escapeHtml(choice.text)}</span></button>`).join('');
+    const contextLabel = view.contextSource === 'authoritative' ? 'Career context synced' : view.contextSource === 'partial' ? 'Limited career context' : 'General workplace conversation';
+    return `<div class="tl-dialogue-layer" role="dialog" aria-modal="true" aria-labelledby="tl-dialogue-title" aria-describedby="tl-dialogue-text">
+      <section class="tl-dialogue-panel">
+        <header class="tl-dialogue-header">
+          <div class="tl-dialogue-avatar" aria-hidden="true">${escapeHtml(view.npc.displayName.split(/\s+/).map((part) => part[0]).join('').slice(0, 2))}</div>
+          <div class="tl-dialogue-speaker"><span class="tl-dialogue-role">${escapeHtml(view.npc.roleLabel)}</span><h2 id="tl-dialogue-title">${escapeHtml(view.npc.displayName)}</h2><small>${escapeHtml(view.dialogueId)} · ${escapeHtml(view.topic)} · ${contextLabel}</small></div>
+          <button class="tl-dialogue-close" type="button" data-action="close-dialogue" aria-label="End conversation">×</button>
+        </header>
+        <div class="tl-dialogue-copy"><span class="tl-dialogue-mark" aria-hidden="true">◆</span><p id="tl-dialogue-text">${escapeHtml(view.text)}</p></div>
+        <div class="tl-dialogue-actions">${view.terminal
+          ? '<button class="tl-dialogue-end" type="button" data-action="close-dialogue" data-dialogue-focus>End conversation <span aria-hidden="true">→</span></button>'
+          : choices}</div>
+        <footer><span>Tab to navigate · Enter or Space to select</span><span>Esc to close</span></footer>
+      </section>
+    </div>`;
   }
 
   private renderHud(state: Readonly<TechLifeUiState>): string {

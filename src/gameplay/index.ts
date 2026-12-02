@@ -6,6 +6,7 @@ export * from './inbox/DemoNotifications';
 export * from './inbox/NotificationManager';
 export * from './interview/InterviewApiClient';
 export * from './coordinator/TechLifeUiCoordinator';
+export * from './dialogue';
 export * from './repositories/DemoRepositories';
 export * from './repositories/RepositoryContracts';
 export * from './scenarios/DailyWorkScenarioEngine';
