@@ -80,3 +80,9 @@ The controls and monitor frame remained inside the viewport at every required si
 ## Deferred to Phase 8.2
 
 The procedural character currently uses the Phase 8.1 default appearance. Appearance schema validation, approved presets, live customization preview, Apply/Cancel/Reset, isolated character materials, and persistence belong to Phase 8.2 and are intentionally not included in this checkpoint.
+
+## Completion follow-up
+
+Phase 8.2 completed the deferred customization scope on child branch `feature/phase8-3d-character-customization` at commit `14920727e89be264d4881625f2c500bb2043d339`. Phase 8.1 remains independently reviewable at commit `3ac567e77d933c4c70e03fee70ac466d13ed44b7`; neither branch was merged into `main` automatically.
+
+The final repository audit found no GLB, GLTF, Blender, FBX, OBJ, or other imported 3D model source. Phase 8.1 uses the documented procedural Babylon meshes. Blender and Meshy were not used, no asset was regenerated, and no Meshy credit was consumed.

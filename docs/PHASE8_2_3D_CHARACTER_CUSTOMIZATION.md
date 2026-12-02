@@ -108,3 +108,40 @@ The Babylon route uses direct tree-shakeable module imports. Its minified route 
 ## Future-compatible boundary
 
 Account synchronization, model imports, user-uploaded textures, unrestricted color input, face/body morphology, standing/walking 3D rigs, and 3D office scenes are outside this phase. A later version can add a new schema and migration without weakening the version-1 allow list.
+
+## Resumable final checkpoint
+
+Checkpoint reviewed: 2026-12-03.
+
+### Repository and assets
+
+- Current branch: `feature/phase8-3d-character-customization`.
+- Verified Phase 8.2 commit: `14920727e89be264d4881625f2c500bb2043d339`.
+- Parent Phase 8.1 commit: `3ac567e77d933c4c70e03fee70ac466d13ed44b7`.
+- Both commits are present on their matching `origin` feature branches.
+- No GLB, GLTF, Blender, FBX, OBJ, Babylon-scene, or other imported 3D model file exists in the project.
+- The room, furniture, laptop, seated rig, and hairstyles are procedural Babylon.js geometry defined in `src/wfh3d/WorkFromHome3DRuntime.ts`.
+- Blender integration status: not used and not required for the procedural Phase 8 deliverables.
+- Meshy integration status: not used. No credit-consuming generation or regeneration operation was performed.
+- Existing Phaser artwork and the independent Sprite workspace were not modified.
+
+### Verification evidence
+
+- Required commands passed on the final source tree: content validation, Worker typecheck, frontend typecheck, all tests, and production build.
+- Final automated count: 17 test files and 328 tests passed.
+- Client-boundary verification confirmed that question banks and scenario graphs were not emitted.
+- Fresh disposable-D1 Chrome QA covered 1280×720, 640×800, and 500×800.
+- Actual canvas laptop picking, accessible laptop activation, TechOS open/close, seated idle/typing recovery, Inbox acceptance, trusted scenario completion, exactly-once reward persistence, customization preview/apply/cancel/reset, reload persistence, invalid-storage fallback, and the default Phaser office all passed.
+- Browser customization generated no mutating gameplay API request.
+- Disposable QA databases and screenshots stayed outside the repository; primary `.wrangler/state`, remote D1, and player records were not changed.
+
+### Known non-blocking items
+
+- Content validation retains the previously documented compatibility warnings for ten .NET beginner scenarios whose authored `scenarioType` and `completionAssessment` fields are absent; runtime fallbacks remain unchanged.
+- Vite reports its standard chunk-size warning. Direct Babylon module imports reduced the opt-in 3D route chunk to approximately 900 KB and keep it dynamically isolated from the default 2D entry.
+- Appearance persistence is intentionally device-local for schema version 1; account synchronization is future scope, not a missing Phase 8 requirement.
+- No imported-model pipeline exists because no imported model is required by the completed procedural implementation. A future GLB/Blender or Meshy task must begin with an asset decision; Meshy generation still requires explicit user approval.
+
+### Completion and exact next action
+
+Phase 8.1 and Phase 8.2 have no remaining implementation or verification task. The exact next action is repository review of the two feature branches and, only when explicitly approved, a normal pull-request merge sequence: Phase 8.1 first, followed by Phase 8.2. Do not regenerate assets, consume Meshy credits, deploy Cloudflare, or merge to `main` as part of checkpoint recovery.
