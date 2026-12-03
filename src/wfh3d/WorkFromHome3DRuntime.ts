@@ -170,7 +170,10 @@ export class WorkFromHome3DRuntime {
       this.updateInteractionAvailability();
     });
     this.status.setCoordinatorState(this.coordinator.state());
-    this.unsubscribeCoordinator = this.coordinator.subscribe((state) => this.status.setCoordinatorState(state));
+    this.unsubscribeCoordinator = this.coordinator.subscribe((state, event) => {
+      this.status.setCoordinatorState(state);
+      if (event.type === 'TRUSTED_DATA_REFRESHED') void this.status.refresh();
+    });
     this.status.setUnread(this.services.notifications.countUnread());
     this.unsubscribeNotifications = this.services.notifications.subscribe(() => {
       this.status.setUnread(this.services.notifications.countUnread());
@@ -340,12 +343,13 @@ export class WorkFromHome3DRuntime {
     const controls = document.createElement('div');
     controls.id = 'wfh3d-controls';
     controls.innerHTML = `<strong>TECH LIFE · 3D WFH</strong><span data-role="status" aria-live="polite">Loading room…</span>
-      <button type="button" data-action="use-laptop">Use Laptop</button><button type="button" data-action="take-coffee">Take Coffee Break</button>
+      <button type="button" data-action="open-planner">Daily Planner</button><button type="button" data-action="use-laptop">Use Laptop</button><button type="button" data-action="take-coffee">Take Coffee Break</button>
       <button type="button" data-action="check-phone">Check Phone <b data-role="phone-count" hidden></b></button>
       <button type="button" data-action="customize-character">Customize Character</button>
       <label class="wfh3d-lighting"><span>Lighting</span><select data-action="lighting" aria-label="Room lighting"><option value="daytime">Daytime</option><option value="working" selected>Working</option><option value="evening">Evening</option></select></label>
       <small>WFH room controls · trusted gameplay stays in TechOS</small>`;
     document.body.appendChild(controls);
+    controls.querySelector<HTMLButtonElement>('[data-action="open-planner"]')?.addEventListener('click', () => void this.openPlanner());
     controls.querySelector<HTMLButtonElement>('[data-action="use-laptop"]')?.addEventListener('click', () => void this.activateLaptop());
     controls.querySelector<HTMLButtonElement>('[data-action="take-coffee"]')?.addEventListener('click', () => this.takeCoffeeBreak());
     controls.querySelector<HTMLButtonElement>('[data-action="check-phone"]')?.addEventListener('click', () => void this.openPhone());
@@ -369,6 +373,12 @@ export class WorkFromHome3DRuntime {
   private async activateLaptop(): Promise<void> {
     if (!this.activity.beginTyping()) return;
     const opened = await this.workstation.activateLaptop();
+    if (!opened) this.activity.finishTyping();
+  }
+
+  private async openPlanner(): Promise<void> {
+    if (!this.activity.beginTyping()) return;
+    const opened = await this.workstation.activateLaptop('planner');
     if (!opened) this.activity.finishTyping();
   }
 
@@ -453,7 +463,7 @@ export class WorkFromHome3DRuntime {
 
   private updateInteractionAvailability(): void {
     const bindings: Array<[string, Wfh3dWorldInteraction]> = [
-      ['use-laptop', 'laptop'], ['take-coffee', 'coffee'], ['check-phone', 'phone'], ['customize-character', 'customize'],
+      ['open-planner', 'laptop'], ['use-laptop', 'laptop'], ['take-coffee', 'coffee'], ['check-phone', 'phone'], ['customize-character', 'customize'],
     ];
     for (const [action, interaction] of bindings) {
       const button = this.controls?.querySelector<HTMLButtonElement>(`[data-action="${action}"]`);

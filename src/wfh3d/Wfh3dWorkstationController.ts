@@ -1,4 +1,5 @@
 import type { TechLifeUiCommand } from '../gameplay/coordinator/TechLifeUiCoordinator';
+import type { TechOSAppId } from '../gameplay/techos/TechOSContract';
 
 export type Wfh3dCharacterAnimation = 'seated-idle' | 'typing';
 export type Wfh3dWorkstationStatus = 'ready' | 'opening' | 'active' | 'destroyed';
@@ -34,13 +35,14 @@ export class Wfh3dWorkstationController {
     return () => this.listeners.delete(listener);
   }
 
-  activateLaptop(): Promise<boolean> {
+  activateLaptop(appId?: TechOSAppId): Promise<boolean> {
     if (this.snapshotValue.status === 'destroyed' || !this.snapshotValue.inputEnabled) return Promise.resolve(false);
     if (this.activation) return this.activation;
     this.set({ animation: 'typing', status: 'opening' });
     const activation = (async () => {
       const ready = await this.dispatch({ type: 'WORKSTATION_READY', workstationId: this.workstationId });
       if (!ready) { this.set({ status: 'ready', animation: 'seated-idle' }); return false; }
+      if (appId) await this.dispatch({ type: 'SELECT_TECHOS_APP', appId });
       const opened = await this.dispatch({ type: 'OPEN_TECHOS' });
       this.set({ status: opened ? 'active' : 'ready', animation: opened ? 'typing' : 'seated-idle' });
       return opened;

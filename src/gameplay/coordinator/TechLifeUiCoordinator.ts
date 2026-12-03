@@ -23,6 +23,7 @@ export type TechLifeUiCommand =
   | { type: 'OPEN_TECHOS' }
   | { type: 'CLOSE_TECHOS' }
   | { type: 'SELECT_TECHOS_APP'; appId: TechOSAppId }
+  | { type: 'TRUSTED_DATA_REFRESHED' }
   | { type: 'MINIMIZE_TECHOS' }
   | { type: 'RESTORE_TECHOS' };
 
@@ -313,6 +314,8 @@ export class TechLifeUiCoordinator {
       case 'SELECT_TECHOS_APP':
         this.stateValue = { ...this.stateValue, selectedTechOSApp: command.appId, techOSMinimized: false };
         this.savePreferences();
+        break;
+      case 'TRUSTED_DATA_REFRESHED':
         break;
       case 'MINIMIZE_TECHOS':
         if (this.stateValue.mode !== 'TECHOS') return false;

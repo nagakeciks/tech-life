@@ -28,11 +28,14 @@ import {
   type SafeJobVacancy,
 } from '../gameplay/careers/CareerApiClient';
 import type {
-  AdvanceDayResultView,
   FinanceNoticeView,
   FinanceOverviewView,
   FinanceRepository,
 } from '../gameplay/finance/FinanceApiClient';
+import {
+  Wfh3dDailyPlanner,
+  type DailyPlannerAssignmentStatus,
+} from '../wfh3d/Wfh3dDailyPlanner';
 
 const CATEGORY_LABELS: Record<InboxItemKind | 'all', string> = {
   all: 'All messages',
@@ -48,6 +51,7 @@ const CATEGORY_LABELS: Record<InboxItemKind | 'all', string> = {
 
 const APP_LABELS: Record<TechOSAppId, { title: string; icon: string }> = {
   inbox: { title: 'Inbox', icon: '✉' },
+  planner: { title: 'Daily Planner', icon: '☷' },
   jobs: { title: 'Job Board', icon: '⌘' },
   tasks: { title: 'My Tasks', icon: '✓' },
   career: { title: 'Career', icon: '▥' },
@@ -181,12 +185,12 @@ export class TechLifeUi {
   private financeError?: string;
   private financeTransactionFilter: 'all' | 'income' | 'expense' = 'all';
   private financeMonthFilter = 'all';
-  private endDayDialog?: 'confirm' | AdvanceDayResultView;
-  private dayAdvancePending = false;
+  private readonly planner: Wfh3dDailyPlanner;
   private mounted = false;
   private previousMode: TechLifeUiState['mode'] = 'OFFICE';
   private unsubscribeNotifications?: () => void;
   private unsubscribeCoordinator?: () => void;
+  private unsubscribePlanner?: () => void;
 
   constructor(
     private readonly notifications: NotificationManager,
@@ -198,6 +202,13 @@ export class TechLifeUi {
     private readonly finance: FinanceRepository,
   ) {
     this.inboxCategory = preferences.load().inboxCategory;
+    this.planner = new Wfh3dDailyPlanner({
+      finance,
+      careers,
+      scenarios,
+      notifications: () => notifications.list(),
+      uiState: () => coordinator.state(),
+    });
   }
 
   mount(): void {
@@ -217,9 +228,14 @@ export class TechLifeUi {
     window.addEventListener('resize', this.onResize);
     this.unsubscribeNotifications = this.notifications.subscribe((event) => this.onNotificationEvent(event));
     this.unsubscribeCoordinator = this.coordinator.subscribe((state) => this.render(state));
+    this.unsubscribePlanner = this.planner.subscribe((snapshot) => {
+      if (snapshot.finance) this.financeOverview = snapshot.finance;
+      this.render(this.coordinator.state());
+    });
     this.render(this.coordinator.state());
     void this.loadCareerData(false);
     void this.loadFinance(false);
+    void this.planner.refresh();
   }
 
   destroy(): void {
@@ -230,6 +246,8 @@ export class TechLifeUi {
     window.removeEventListener('resize', this.onResize);
     this.unsubscribeNotifications?.();
     this.unsubscribeCoordinator?.();
+    this.unsubscribePlanner?.();
+    this.planner.dispose();
     if (this.interviewTransitionTimer !== undefined) window.clearTimeout(this.interviewTransitionTimer);
     this.root?.remove();
     this.root = undefined;
@@ -324,16 +342,32 @@ export class TechLifeUi {
       case 'open-techos':
         void this.openTechOS();
         break;
+      case 'open-planner':
+        void this.openDailyPlanner();
+        break;
+      case 'planner-refresh':
+        void this.planner.refresh();
+        break;
+      case 'planner-open-inbox':
+        void this.openPlannerInbox(id);
+        break;
+      case 'planner-open-assignment':
+        void this.openPlannerAssignment();
+        break;
+      case 'planner-open-result':
+        if (id) void this.openPlannerResult(id);
+        break;
+      case 'planner-open-finance':
+        void this.selectTechOSApp('finance');
+        break;
       case 'open-finance':
         void this.openFinance();
         break;
       case 'end-workday':
-        this.endDayDialog = 'confirm';
-        this.render(this.coordinator.state());
+        void this.openEndWorkday();
         break;
       case 'cancel-end-day':
-        this.endDayDialog = undefined;
-        this.render(this.coordinator.state());
+        this.planner.cancelEndWorkday();
         break;
       case 'confirm-end-day':
         void this.advanceGameDay();
@@ -467,6 +501,13 @@ export class TechLifeUi {
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape') return;
+    const endDay = this.planner.snapshot().endDay;
+    if (endDay.phase !== 'idle' && endDay.phase !== 'advancing') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.planner.cancelEndWorkday();
+      return;
+    }
     const state = this.coordinator.state();
     if (state.mode === 'INBOX') {
       event.preventDefault();
@@ -517,6 +558,7 @@ export class TechLifeUi {
       const item = await this.notifications.acceptAssignment(itemId);
       const accepted = await this.coordinator.dispatch({ type: 'ASSIGNMENT_ACCEPTED', item });
       this.inboxError = accepted ? undefined : 'This assignment conflicts with the current active task.';
+      if (accepted) void this.planner.refresh();
     } catch (error) {
       this.inboxError = error instanceof Error ? error.message : 'The assignment could not be accepted.';
     }
@@ -1058,6 +1100,7 @@ export class TechLifeUi {
 
   private async openTechOS(): Promise<void> {
     await this.coordinator.dispatch({ type: 'OPEN_TECHOS' });
+    if (this.coordinator.state().selectedTechOSApp === 'planner') void this.planner.refresh();
     if (this.coordinator.state().selectedTechOSApp === 'tasks') { void this.loadScenarioSessions(); void this.loadCareerData(false); }
     if (this.coordinator.state().selectedTechOSApp === 'jobs' || this.coordinator.state().selectedTechOSApp === 'career') void this.loadCareerData();
     if (this.coordinator.state().selectedTechOSApp === 'finance') void this.loadFinance();
@@ -1065,9 +1108,51 @@ export class TechLifeUi {
 
   private async selectTechOSApp(appId: TechOSAppId): Promise<void> {
     await this.coordinator.dispatch({ type: 'SELECT_TECHOS_APP', appId });
+    if (appId === 'planner') void this.planner.refresh();
     if (appId === 'tasks') { void this.loadScenarioSessions(); void this.loadCareerData(false); }
     if (appId === 'jobs' || appId === 'career') void this.loadCareerData();
     if (appId === 'finance') void this.loadFinance();
+  }
+
+  private async openDailyPlanner(): Promise<void> {
+    await this.coordinator.dispatch({ type: 'SELECT_TECHOS_APP', appId: 'planner' });
+    if (this.coordinator.state().mode !== 'TECHOS') await this.coordinator.dispatch({ type: 'OPEN_TECHOS' });
+    await this.planner.refresh();
+  }
+
+  private async openPlannerInbox(notificationId?: string): Promise<void> {
+    if (notificationId) {
+      this.selectedNotificationId = notificationId;
+      try { await this.notifications.markRead(notificationId); } catch { /* trusted Inbox remains the source */ }
+    }
+    await this.selectTechOSApp('inbox');
+  }
+
+  private async openPlannerAssignment(): Promise<void> {
+    const assignment = this.planner.snapshot().assignment;
+    if (assignment.status === 'offered') {
+      await this.openPlannerInbox(assignment.notificationId);
+      return;
+    }
+    if (assignment.sessionId && (assignment.status === 'completed' || assignment.status === 'not_completed')) {
+      await this.openPlannerResult(assignment.sessionId);
+      return;
+    }
+    await this.selectTechOSApp('tasks');
+    if (['accepted', 'in_progress'].includes(assignment.status)) await this.openTask();
+  }
+
+  private async openPlannerResult(sessionId: string): Promise<void> {
+    this.planner.markResultReviewed(sessionId);
+    await this.selectTechOSApp('tasks');
+    await this.viewScenarioSession(sessionId);
+  }
+
+  private async openEndWorkday(): Promise<void> {
+    if (!this.planner.requestEndWorkday()) {
+      await this.planner.refresh();
+      this.planner.requestEndWorkday();
+    }
   }
 
   private async openFinance(): Promise<void> {
@@ -1094,24 +1179,15 @@ export class TechLifeUi {
   }
 
   private async advanceGameDay(): Promise<void> {
-    if (this.dayAdvancePending || !this.financeOverview) return;
-    this.dayAdvancePending = true;
-    this.financeError = undefined;
-    this.render(this.coordinator.state());
-    try {
-      const result = await this.finance.advanceDay(this.financeOverview.calendar.version, clientRequestId());
-      this.endDayDialog = result;
-      this.financeOverview = await this.finance.getOverview();
-      await this.syncFinanceNotifications(this.financeOverview.notices);
+    const result = await this.planner.confirmEndWorkday();
+    const snapshot = this.planner.snapshot();
+    if (snapshot.finance) this.financeOverview = snapshot.finance;
+    if (result) {
+      await this.syncFinanceNotifications(result.notices);
       await this.loadCareerData(false);
-    } catch (error) {
-      this.financeError = error instanceof Error ? error.message : 'The workday could not be ended.';
-      this.endDayDialog = 'confirm';
-      try { this.financeOverview = await this.finance.getOverview(); } catch { /* retain the original error */ }
-    } finally {
-      this.dayAdvancePending = false;
-      this.render(this.coordinator.state());
+      await this.coordinator.dispatch({ type: 'TRUSTED_DATA_REFRESHED' });
     }
+    this.render(this.coordinator.state());
   }
 
   private async syncFinanceNotifications(notices: FinanceNoticeView[]): Promise<void> {
@@ -1310,6 +1386,7 @@ export class TechLifeUi {
       ]);
       await this.syncPromotionNotifications(this.promotionOverview);
     }
+    void this.planner.refresh();
   }
 
   private render(state: Readonly<TechLifeUiState>): void {
@@ -1326,7 +1403,8 @@ export class TechLifeUi {
         : state.mode === 'INTERVIEW'
           ? isInterviewCompositionPreview() ? '' : this.renderInterview(state)
           : '';
-    this.overlayRegion.innerHTML = `${primaryOverlay}${this.endDayDialog ? this.renderEndDayDialog() : ''}`;
+    const endDay = this.planner.snapshot().endDay;
+    this.overlayRegion.innerHTML = `${primaryOverlay}${endDay.phase !== 'idle' ? this.renderEndDayDialog() : ''}`;
     this.syncInterviewCanvasViewport();
     if (state.mode === 'INTERVIEW' && !this.interviewIntroPending && !this.interviewView && !this.interviewLoading) {
       queueMicrotask(() => void this.openInterview());
@@ -1365,7 +1443,7 @@ export class TechLifeUi {
         <span aria-hidden="true">✉</span><span>Inbox</span>${unread > 0 ? `<span class="tl-unread-count">${unread}</span>` : ''}
       </button>
       <button class="tl-hud-button tl-career-hud" type="button" data-action="open-career" aria-label="Open Job Board"><span aria-hidden="true">⌘</span><span>Jobs</span></button>
-      ${calendar ? `<button class="tl-calendar-chip" type="button" data-action="end-workday" title="End the current game day"><small>${escapeHtml(calendar.current.weekday.toUpperCase())}</small><strong>Y${calendar.current.year} · M${calendar.current.month} · D${calendar.current.day}</strong><span>End Workday →</span></button>` : ''}
+      ${calendar ? `<button class="tl-calendar-chip" type="button" data-action="open-planner" title="Open the WFH Daily Planner"><small>${escapeHtml(calendar.current.weekday.toUpperCase())}</small><strong>Y${calendar.current.year} · M${calendar.current.month} · D${calendar.current.day}</strong><span>Daily Planner →</span></button>` : ''}
       ${employment ? `<button class="tl-assignment-chip employment" type="button" data-action="open-career" title="Open Career Profile"><span><small>EMPLOYED</small>${escapeHtml(employment.company.name)} · ${escapeHtml(employment.positionTitle)}</span></button>` : ''}
       ${assignment ? `<div class="tl-assignment-chip${assignment.status === 'completed' ? ' completed' : ''}" title="${escapeHtml(assignment.title)}">${assignment.status === 'completed' ? '' : '<span class="pulse-dot"></span>'}<span><small>${assignment.status === 'completed' ? 'LATEST ASSIGNMENT' : 'ACTIVE ASSIGNMENT'}</small>${escapeHtml(assignment.title)}</span></div>` : '<div class="tl-assignment-chip muted"><span>No active assignment</span></div>'}
       ${interview ? `<button class="tl-assignment-chip interview tl-interview-objective" type="button" data-action="attend-interview" title="${escapeHtml(interview.title)}"><span class="pulse-dot"></span><span><small>${interview.status === 'completed' ? 'INTERVIEW RESULT READY' : 'EXTERNAL INTERVIEW · ONSITE'}</small>${escapeHtml(interview.companyName)} · ${escapeHtml(interview.positionTitle)}</span><b>${interview.status === 'completed' ? 'View result' : interview.status === 'in_progress' ? 'Resume' : 'Attend'} →</b></button>` : ''}
@@ -1374,26 +1452,42 @@ export class TechLifeUi {
   }
 
   private renderEndDayDialog(): string {
-    const overview = this.financeOverview;
-    if (!overview) return `<div class="tl-day-modal" role="dialog" aria-modal="true"><section><h2>Calendar unavailable</h2><p>${escapeHtml(this.financeError ?? 'The current game date has not loaded.')}</p><button class="tl-primary" data-action="cancel-end-day">Close</button></section></div>`;
-    if (this.endDayDialog === 'confirm') {
+    const snapshot = this.planner.snapshot();
+    const overview = snapshot.finance;
+    const endDay = snapshot.endDay;
+    if (!overview) return `<div class="tl-day-modal" role="dialog" aria-modal="true"><section><h2>Calendar unavailable</h2><p>The trusted game date has not loaded.</p><button class="tl-primary" data-action="cancel-end-day">Close</button></section></div>`;
+    if (endDay.phase !== 'summary') {
       const date = overview.calendar.current;
-      return `<div class="tl-day-modal" role="dialog" aria-modal="true" aria-labelledby="tl-end-day-title"><section>
-        <span class="tl-eyebrow">GAME CALENDAR</span><h2 id="tl-end-day-title">End ${escapeHtml(date.weekday)}?</h2>
-        <p>Advance from Year ${date.year}, Month ${date.month}, Day ${date.day}. The server will determine work activity, salary accrual, payday, and expenses.</p>
-        ${this.financeError ? `<div class="tl-task-alert error"><strong>Could not advance</strong><span>${escapeHtml(this.financeError)}</span></div>` : ''}
-        <footer><button class="tl-ghost" type="button" data-action="cancel-end-day" ${this.dayAdvancePending ? 'disabled' : ''}>Cancel</button><button class="tl-primary" type="button" data-action="confirm-end-day" ${this.dayAdvancePending ? 'disabled' : ''}>${this.dayAdvancePending ? 'Saving day…' : 'End Workday'}</button></footer>
+      const advancing = endDay.phase === 'advancing';
+      const unresolved = endDay.phase === 'retry' || (endDay.phase === 'confirm' && endDay.pendingRequestId);
+      const error = endDay.phase === 'retry' || endDay.phase === 'confirm' ? endDay.error : undefined;
+      const assignment = snapshot.assignment;
+      const unfinished = assignment.status === 'accepted' || assignment.status === 'in_progress';
+      const offered = assignment.status === 'offered';
+      return `<div class="tl-day-modal" role="dialog" aria-modal="true" aria-labelledby="tl-end-day-title" data-testid="end-workday-dialog"><section>
+        <span class="tl-eyebrow">END WORKDAY · TRUSTED CALENDAR</span><h2 id="tl-end-day-title">End ${escapeHtml(date.weekday)}?</h2>
+        <div class="tl-day-confirm-facts"><div><small>Current day</small><strong>Year ${date.year} · Month ${date.month} · Day ${date.day}</strong></div><div><small>Assignment</small><strong>${escapeHtml(titleCase(assignment.status))}${assignment.title ? ` · ${escapeHtml(assignment.title)}` : ''}</strong></div></div>
+        ${unfinished ? '<div class="tl-task-alert warning"><strong>Unfinished work</strong><span>This accepted assignment will remain resumable. The Worker will decide the committed day classification.</span></div>' : ''}
+        ${offered ? '<div class="tl-task-alert warning"><strong>Assignment waiting</strong><span>An offered assignment has not been accepted. Ending the day is still allowed; the Worker remains authoritative.</span></div>' : ''}
+        ${!date.isWorkday ? '<div class="tl-task-alert"><strong>Non-Working Day</strong><span>Weekend days do not become normal paid workdays.</span></div>' : ''}
+        ${error ? `<div class="tl-task-alert error"><strong>Advance not confirmed</strong><span>${escapeHtml(error)}</span></div>` : ''}
+        ${unresolved ? '<p class="tl-idempotency-note">The original protected request is still pending. Retry reuses the same request ID and cannot silently create a second advance.</p>' : '<p>The Worker will classify the day and apply existing salary, payday, expense, and promotion rules exactly once.</p>'}
+        <footer><button class="tl-ghost" type="button" data-action="cancel-end-day" ${advancing ? 'disabled' : ''}>Cancel</button><button class="tl-primary" type="button" data-action="confirm-end-day" ${advancing ? 'disabled' : ''} data-autofocus>${advancing ? 'Saving day…' : unresolved ? 'Retry protected request' : 'End Workday'}</button></footer>
       </section></div>`;
     }
-    const result = this.endDayDialog as AdvanceDayResultView;
-    const paid = result.daySummary.accruedSalarySen;
-    return `<div class="tl-day-modal" role="dialog" aria-modal="true" aria-labelledby="tl-day-result-title"><section class="result">
-      <span class="tl-eyebrow">DAY SAVED</span><h2 id="tl-day-result-title">${escapeHtml(titleCase(result.daySummary.classification))}</h2>
-      <p>${escapeHtml(result.from.label)} is complete. The calendar is now ${escapeHtml(result.current.label)}.</p>
-      <div class="tl-day-result-grid"><article><small>Salary accrued</small><strong>${formatMoney(paid)}</strong></article><article><small>Career XP</small><strong>+${result.daySummary.careerXp}</strong></article><article><small>Cash balance</small><strong>${formatMoney(result.balanceSen)}</strong></article></div>
-      ${result.payrolls.some((item) => item.paidSalarySen > 0) ? `<div class="tl-finance-event success"><strong>Payday processed</strong><span>${formatMoney(result.payrolls.reduce((total, item) => total + item.paidSalarySen, 0))} credited exactly once.</span></div>` : ''}
-      ${result.expensesCreated.length ? `<div class="tl-finance-event"><strong>Monthly expenses processed</strong><span>${result.expensesCreated.length} obligations recorded.</span></div>` : ''}
-      <footer><button class="tl-primary" type="button" data-action="cancel-end-day" data-autofocus>Continue</button></footer>
+    const result = endDay.result;
+    const payrollPaid = result.payrolls.reduce((total, item) => total + item.paidSalarySen, 0);
+    const monthChanged = result.from.year !== result.current.year || result.from.month !== result.current.month;
+    return `<div class="tl-day-modal" role="dialog" aria-modal="true" aria-labelledby="tl-day-result-title" data-testid="workday-summary"><section class="result">
+      <span class="tl-eyebrow">WORKDAY SUMMARY · COMMITTED</span><h2 id="tl-day-result-title">${escapeHtml(titleCase(result.daySummary.classification))}</h2>
+      <p>${escapeHtml(result.from.label)} is complete. The trusted calendar is now ${escapeHtml(result.current.label)}.</p>
+      <div class="tl-day-result-grid"><article><small>Salary accrued today</small><strong>${formatMoney(result.daySummary.accruedSalarySen)}</strong><span>${result.daySummary.paidEligible ? 'Worker marked paid eligible' : 'Not paid eligible'}</span></article><article><small>Recorded Career XP</small><strong>+${result.daySummary.careerXp}</strong><span>Displayed only; no reward mutation</span></article><article><small>Updated cash balance</small><strong>${formatMoney(result.balanceSen)}</strong><span>Committed ledger balance</span></article></div>
+      ${payrollPaid > 0 ? `<div class="tl-finance-event success"><strong>Salary Received</strong><span>${formatMoney(payrollPaid)} actually credited for ${result.payrolls.map((item) => `Y${item.year} M${item.month}`).join(', ')}.</span></div>` : ''}
+      ${result.expensesCreated.length ? `<div class="tl-workday-expenses"><strong>Monthly expenses</strong>${result.expensesCreated.map((item) => `<span>${escapeHtml(titleCase(item.category))}: ${formatMoney(item.paidAmountSen)} paid · ${formatMoney(item.remainingAmountSen)} outstanding</span>`).join('')}</div>` : ''}
+      ${result.transactions.length ? `<div class="tl-workday-transactions"><strong>Committed transactions</strong>${result.transactions.map((item) => `<span>${escapeHtml(item.description)} <b>${formatMoney(item.amountSen)}</b></span>`).join('')}</div>` : ''}
+      ${monthChanged ? `<div class="tl-finance-event"><strong>New calendar period</strong><span>Year ${result.from.year}, Month ${result.from.month}, Day ${result.from.day} → Year ${result.current.year}, Month ${result.current.month}, Day ${result.current.day}</span></div>` : ''}
+      ${result.notices.map((notice) => `<div class="tl-finance-event ${notice.kind === 'salary_received' ? 'success' : ''}"><strong>${escapeHtml(notice.title)}</strong><span>${escapeHtml(notice.message)}</span></div>`).join('')}
+      <footer><button class="tl-primary" type="button" data-action="cancel-end-day" data-autofocus>Continue to ${escapeHtml(result.current.weekday)}</button></footer>
     </section></div>`;
   }
 
@@ -1645,7 +1739,7 @@ export class TechLifeUi {
   private renderTechOS(state: Readonly<TechLifeUiState>): string {
     const app = APP_LABELS[state.selectedTechOSApp];
     const returnLabel = state.workstationId === 'wfh3d_laptop' ? 'Return to WFH Room' : 'Return to Office';
-    const desktopApps: TechOSAppId[] = ['inbox', 'jobs', 'career', 'tasks', 'finance', 'terminal', 'code_editor', 'database', 'logs'];
+    const desktopApps: TechOSAppId[] = ['planner', 'inbox', 'tasks', 'finance', 'career', 'jobs', 'terminal', 'code_editor', 'database', 'logs'];
     return `<div class="tl-overlay tl-techos-overlay" role="dialog" aria-modal="true" aria-label="TechOS desktop">
       <div class="tl-monitor-frame">
         <header class="tl-monitor-bar"><span><i></i> TECHOS <small>WORKSTATION ${escapeHtml(state.workstationId?.toUpperCase())}</small></span><button type="button" class="tl-return-office" data-action="close-techos" data-autofocus>${returnLabel}</button></header>
@@ -1663,6 +1757,7 @@ export class TechLifeUi {
   }
 
   private renderTechOSApp(appId: TechOSAppId, state: Readonly<TechLifeUiState>): string {
+    if (appId === 'planner') return this.renderDailyPlanner();
     if (appId === 'inbox') return `<div class="tl-embedded-inbox">${this.renderInboxContent('techos')}</div>`;
     if (appId === 'jobs') return this.renderCareerContent('jobs', true);
     if (appId === 'tasks') return this.renderTasks(state);
@@ -1671,6 +1766,70 @@ export class TechLifeUi {
     if (appId === 'interview') return '<div class="tl-coming-soon"><span>◈</span><h2>External Interviews</h2><p>Accepted onsite interviews are attended from the Office HUD. Results remain available from their Inbox invitation and saved interview history.</p></div>';
     const label = APP_LABELS[appId];
     return `<div class="tl-coming-soon developer"><span>${label.icon}</span><h2>${escapeHtml(label.title)}</h2><p>Developer Tools shell</p><small>Not yet implemented. No investigation results are simulated here.</small></div>`;
+  }
+
+  private renderDailyPlanner(): string {
+    const planner = this.planner.snapshot();
+    const finance = planner.finance;
+    const career = planner.career;
+    if (planner.loading && !finance && !career) {
+      return '<div class="tl-scenario-loading" data-testid="daily-planner-loading"><span class="tl-spinner"></span><h2>Opening Daily Planner</h2><p>Loading trusted calendar, employment, assignment, result, and finance records…</p></div>';
+    }
+    if (planner.loadState === 'unavailable' && !finance && !career) {
+      return `<div class="tl-scenario-loading error" data-testid="daily-planner-unavailable"><span>!</span><h2>Daily Planner unavailable</h2><p>${escapeHtml(planner.errors.join(' · ') || 'Trusted gameplay services could not be reached.')}</p><button class="tl-primary" type="button" data-action="planner-refresh">Try again</button></div>`;
+    }
+    const date = finance?.calendar.current;
+    const employment = career?.currentEmployment;
+    const currentRole = planner.promotions?.career?.positionTitle ?? employment?.positionTitle;
+    const assignment = planner.assignment;
+    const completed = planner.latestCompletedSession;
+    const statusLabels: Record<DailyPlannerAssignmentStatus, string> = {
+      no_assignment: 'No assignment', offered: 'Offered', accepted: 'Accepted', in_progress: 'In Progress',
+      completed: 'Completed', not_completed: 'Not Completed', unavailable: 'Unavailable', exhausted: 'Exhausted',
+    };
+    const action = assignment.status === 'offered'
+      ? `<button class="tl-primary" type="button" data-action="planner-open-inbox" data-id="${escapeHtml(assignment.notificationId)}">Open Inbox</button>`
+      : assignment.status === 'accepted'
+        ? '<button class="tl-primary" type="button" data-action="planner-open-assignment">Start Work</button>'
+        : assignment.status === 'in_progress'
+          ? '<button class="tl-primary" type="button" data-action="planner-open-assignment">Continue Work</button>'
+          : (assignment.status === 'completed' || assignment.status === 'not_completed') && assignment.sessionId
+            ? '<button class="tl-primary" type="button" data-action="planner-open-assignment">View Result</button>'
+            : '';
+    const objectiveIcon: Record<string, string> = { complete: '✓', current: '◉', pending: '○', not_applicable: '—' };
+    const assignmentRank: Record<DailyPlannerAssignmentStatus, number> = {
+      no_assignment: 0, offered: 1, accepted: 2, in_progress: 3, completed: 4, not_completed: 4, unavailable: 0, exhausted: 0,
+    };
+    const rank = assignmentRank[assignment.status];
+    const daysUntilPayday = finance && date ? Math.max(0, finance.calendar.nextPayday.dayIndex - date.dayIndex) : undefined;
+    return `<div class="tl-planner" data-testid="daily-planner" data-load-state="${planner.loadState}">
+      <header class="tl-planner-header"><div><span class="tl-eyebrow">WFH DAILY PLANNER</span><h2>${date ? `${escapeHtml(date.weekday)} · Year ${date.year}, Month ${date.month}, Day ${date.day}` : 'Trusted day unavailable'}</h2><p>Assignments, career, calendar, and finance remain owned by the existing Worker services.</p></div><button class="tl-ghost compact" type="button" data-action="planner-refresh" ${planner.loading ? 'disabled' : ''}>${planner.loading ? 'Refreshing…' : 'Refresh'}</button></header>
+      ${planner.errors.length ? `<div class="tl-task-alert warning"><strong>Partial trusted data</strong><span>${escapeHtml(planner.errors.join(' · '))}</span></div>` : ''}
+      <div class="tl-planner-layout">
+        <div class="tl-planner-column">
+          <section class="tl-planner-card tl-planner-today"><div class="tl-panel-kicker"><span>Today</span><b class="${date?.isWorkday ? 'workday' : 'nonworkday'}">${date ? date.isWorkday ? 'Workday' : 'Non-Working Day' : 'Unavailable'}</b></div>
+            ${date ? `<strong class="tl-planner-date">Y${date.year} · M${date.month} · D${date.day}</strong><p>${escapeHtml(date.weekday)} · ${date.isWorkday ? 'Scheduled WFH workday' : 'Weekend calendar day'}</p>` : '<p>The fictional game calendar could not be loaded.</p>'}
+            <dl><div><dt>Employer</dt><dd>${escapeHtml(employment?.company.name ?? 'Not currently employed')}</dd></div><div><dt>Career role</dt><dd>${escapeHtml(currentRole ?? 'Unemployed')}</dd></div><div><dt>Current status</dt><dd>Working From Home</dd></div><div><dt>Next payday</dt><dd>${finance ? `${escapeHtml(finance.calendar.nextPayday.label)}${daysUntilPayday !== undefined ? ` · ${daysUntilPayday} day${daysUntilPayday === 1 ? '' : 's'}` : ''}` : 'Unavailable'}</dd></div></dl>
+          </section>
+          <section class="tl-planner-card tl-planner-assignment"><div class="tl-panel-kicker"><span>Work Assignment</span><b class="state-${assignment.status}">${escapeHtml(statusLabels[assignment.status])}</b></div>
+            ${assignment.title ? `<h3>${escapeHtml(assignment.title)}</h3><div class="tl-planner-tags"><span>${escapeHtml(assignment.difficulty ? titleCase(assignment.difficulty) : 'Difficulty unavailable')}</span><span>${escapeHtml(assignment.category ?? 'Category unavailable')}</span></div>` : `<h3>${escapeHtml(statusLabels[assignment.status])}</h3>`}
+            <p>${escapeHtml(assignment.message)}</p><footer>${action}${assignment.notificationId && assignment.status !== 'offered' ? `<button class="tl-ghost" type="button" data-action="planner-open-inbox" data-id="${escapeHtml(assignment.notificationId)}">View Message</button>` : ''}</footer>
+          </section>
+          <section class="tl-planner-card tl-planner-objectives"><div class="tl-panel-kicker"><span>Daily Objectives</span><b>Guidance only</b></div><ol>${planner.objectives.map((objective) => `<li class="${objective.status}"><i aria-hidden="true">${objectiveIcon[objective.status]}</i><div><strong>${escapeHtml(objective.label)}</strong><span>${escapeHtml(objective.detail)}</span></div><small>${objective.authority === 'trusted' ? 'Trusted state' : 'Local UI'}</small></li>`).join('')}</ol></section>
+        </div>
+        <div class="tl-planner-column">
+          <section class="tl-planner-card tl-planner-progress"><div class="tl-panel-kicker"><span>Workday Progress</span><b>${escapeHtml(statusLabels[assignment.status])}</b></div>
+            <div class="tl-progress-steps" aria-label="Assignment lifecycle"><span class="${rank >= 1 ? 'done' : ''}"><i>1</i>Offered</span><span class="${rank >= 2 ? 'done' : ''}"><i>2</i>Accepted</span><span class="${rank >= 3 ? 'done' : ''}"><i>3</i>In progress</span><span class="${rank >= 4 ? 'done' : ''}"><i>4</i>Result</span></div>
+            ${completed?.completion ? `<article class="tl-planner-result"><div><small>Latest persisted result</small><strong>${escapeHtml(completed.assignment.title)}</strong><span>${escapeHtml(titleCase(completed.completion.tierId))} · ${completed.completion.performance.totalScore} points · ${completed.completion.performance.totalTimeMinutes} min</span></div><button class="tl-ghost" type="button" data-action="planner-open-result" data-id="${escapeHtml(completed.session.id)}">Review Result</button></article>` : '<p>No completed scenario result is available yet.</p>'}
+            <p class="tl-planner-separation">Assignment completion never advances the calendar. End Workday remains explicit.</p>
+          </section>
+          <section class="tl-planner-card tl-planner-finance"><div class="tl-panel-kicker"><span>Financial Outlook</span><b>Worker derived</b></div>
+            ${finance ? `<div class="tl-planner-metrics"><article><small>Current monthly salary</small><strong>${finance.employment ? formatMoney(finance.employment.monthlySalarySen) : 'Unemployed'}</strong><span>Current trusted employment rate</span></article><article><small>Confirmed accrued salary</small><strong>${formatMoney(finance.accruedSalarySen)}</strong><span>${finance.eligiblePaidWorkdays} eligible paid workday${finance.eligiblePaidWorkdays === 1 ? '' : 's'}</span></article><article><small>Expected payday amount</small><strong>${formatMoney(finance.expectedPaydayAmountSen)}</strong><span>Projection, not guaranteed payment</span></article><article><small>Current balance</small><strong>${formatMoney(finance.balanceSen)}</strong><span>${formatMoney(finance.outstandingExpensesSen)} obligations outstanding</span></article></div><button class="tl-ghost compact" type="button" data-action="planner-open-finance">Open full Finance</button>` : '<p>Financial outlook is unavailable. No salary estimate has been fabricated.</p>'}
+          </section>
+          <section class="tl-planner-card tl-planner-end"><div><span class="tl-eyebrow">EXPLICIT CALENDAR ACTION</span><h3>${date?.isWorkday ? 'Ready to end the workday?' : 'Continue the game calendar'}</h3><p>${assignment.status === 'in_progress' || assignment.status === 'accepted' ? 'Unfinished work will be disclosed in the confirmation and remains resumable.' : 'Review the trusted facts before advancing exactly one day.'}</p></div><button class="tl-primary" type="button" data-action="end-workday" ${!finance ? 'disabled' : ''}>Review End Workday</button></section>
+        </div>
+      </div>
+    </div>`;
   }
 
   private renderFinance(): string {

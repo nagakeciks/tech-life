@@ -8,6 +8,7 @@ export type TechOSRoute =
   | { appId: 'inbox'; itemId?: string }
   | { appId: 'interview'; sessionId: string }
   | { appId: 'tasks'; assignmentId?: string }
+  | { appId: 'planner' }
   | { appId: 'jobs'; applicationId?: string; vacancyId?: string }
   | { appId: 'career' }
   | { appId: 'finance' }

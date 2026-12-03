@@ -130,6 +130,8 @@ describe('3D WFH daily-life integration boundaries', () => {
     expect(runtime).toContain("markInteraction(body, 'phone')");
     expect(runtime).toContain("this.coordinator.dispatch({ type: 'OPEN_INBOX' })");
     expect(runtime).toContain('this.workstation.activateLaptop()');
+    expect(runtime).toContain("event.type === 'TRUSTED_DATA_REFRESHED'");
+    expect(runtime).toContain('void this.status.refresh()');
     expect(runtime).not.toMatch(/\.glb|SceneLoader|ImportMesh/);
     expect(runtime).not.toMatch(/advanceDay\(|careerXp|skillXp|salary|balanceSen/);
   });

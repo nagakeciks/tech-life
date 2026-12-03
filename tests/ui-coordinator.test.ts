@@ -115,6 +115,21 @@ describe('TechLifeUiCoordinator', () => {
     expect(coordinator.state().mode).toBe('OFFICE');
   });
 
+  it('broadcasts trusted-data refreshes without mutating UI state', async () => {
+    const coordinator = new TechLifeUiCoordinator(
+      new DemoPlayerProgressRepository(),
+      new DemoUiPreferencesRepository(),
+    );
+    await coordinator.initialize([]);
+    const before = coordinator.state();
+    const events: string[] = [];
+    coordinator.subscribe((_state, event) => events.push(event.type));
+
+    expect(await coordinator.dispatch({ type: 'TRUSTED_DATA_REFRESHED' })).toBe(true);
+    expect(coordinator.state()).toEqual(before);
+    expect(events).toEqual(['TRUSTED_DATA_REFRESHED']);
+  });
+
   it('prevents replacing an unfinished assignment but permits a new one after completion', async () => {
     const coordinator = new TechLifeUiCoordinator(
       new DemoPlayerProgressRepository(),
